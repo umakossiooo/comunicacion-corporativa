@@ -72,6 +72,21 @@ class PolaroidResult:
     overflowed: bool
 
 
+def _caption_block_height(name_size: int, font_manager: FontManager, role_margin_top_px: int) -> tuple[int, int]:
+    """Retorna (alto_total_bloque, alto_linea_nombre) para un name_size dado,
+    con role_size derivado como POLAROID_ROLE_SIZE_RATIO del nombre."""
+    name_font = font_manager.get("bold", name_size)
+    name_ascent, name_descent = name_font.getmetrics()
+    name_line_height = name_ascent + name_descent
+
+    role_size = max(round(name_size * theme.POLAROID_ROLE_SIZE_RATIO), 1)
+    role_font = font_manager.get("regular", role_size)
+    role_ascent, role_descent = role_font.getmetrics()
+    role_line_height = role_ascent + role_descent
+
+    return name_line_height + role_margin_top_px + role_line_height, name_line_height
+
+
 def render_polaroid_card(
     canvas: Image.Image,
     draw: ImageDraw.ImageDraw,
@@ -80,12 +95,14 @@ def render_polaroid_card(
     puesto: str,
     photo: Image.Image,
     font_manager: FontManager,
+    card_box: PhotoBox | None = None,
     name_color: str = theme.COLOR_POLAROID_NAME,
     role_color: str = theme.COLOR_POLAROID_ROLE,
     text_gap_px: int = theme.POLAROID_TEXT_GAP_PX,
     role_margin_top_px: int = theme.POLAROID_ROLE_MARGIN_TOP_PX,
     max_name_font_size: int = theme.POLAROID_NAME_MAX_FONT_SIZE,
     min_name_font_size: int = theme.POLAROID_NAME_MIN_FONT_SIZE,
+    caption_bottom_padding_px: int = theme.POLAROID_CAPTION_BOTTOM_PADDING_PX,
 ) -> PolaroidResult:
     """Pega la foto (ya recortada) en photo_box y dibuja nombre/puesto debajo,
     siguiendo las formulas de la seccion 4.2 de la spec:
@@ -94,6 +111,12 @@ def render_polaroid_card(
       puesto: Regular, centrado, 80% del tamano del nombre, margin-top 4px
     `photo` debe ser la foto real del empleado o un placeholder ya resuelto por
     el caller (el manejo de URL_Foto vacia/rota vive en la capa de datos, no aqui).
+
+    Si se pasa `card_box` (la tarjeta Polaroid completa, tipicamente obtenida
+    de slot_detection.detect_photo_slots), el nombre/puesto se acotan
+    verticalmente para no rebasar el borde inferior real de la tarjeta:
+    ademas del auto-shrink por ancho, se reduce el tamano si el bloque
+    nombre+puesto no cabe entre el fondo de la foto y el fondo de la tarjeta.
     """
     cropped = smart_crop_center(photo, photo_box.w, photo_box.h)
     canvas.paste(cropped, (photo_box.x, photo_box.y))
@@ -103,6 +126,15 @@ def render_polaroid_card(
     y_texto = photo_box.y + photo_box.h + text_gap_px
 
     name_size = fit_single_line_font_size(nombre, font_manager, "bold", w_texto, max_name_font_size, min_name_font_size)
+
+    if card_box is not None:
+        available_height = (card_box.y + card_box.h - caption_bottom_padding_px) - y_texto
+        while name_size > min_name_font_size:
+            block_height, _ = _caption_block_height(name_size, font_manager, role_margin_top_px)
+            if block_height <= available_height:
+                break
+            name_size -= 1
+
     name_font = font_manager.get("bold", name_size)
     display_name = truncate_single_line(nombre, name_font, w_texto)
     name_width = name_font.getlength(display_name)
@@ -112,7 +144,7 @@ def render_polaroid_card(
     ascent, descent = name_font.getmetrics()
     name_line_height = ascent + descent
 
-    role_size = round(name_size * theme.POLAROID_ROLE_SIZE_RATIO)
+    role_size = max(round(name_size * theme.POLAROID_ROLE_SIZE_RATIO), 1)
     role_font = font_manager.get("regular", role_size)
     display_role = truncate_single_line(puesto, role_font, w_texto)
     role_width = role_font.getlength(display_role)
@@ -121,4 +153,8 @@ def render_polaroid_card(
     draw.text((role_x, role_y), display_role, font=role_font, fill=role_color)
 
     overflowed = display_name != nombre or display_role != puesto
+    if card_box is not None:
+        role_ascent, role_descent = role_font.getmetrics()
+        caption_bottom = role_y + role_ascent + role_descent
+        overflowed = overflowed or caption_bottom > (card_box.y + card_box.h)
     return PolaroidResult(name_font_size=name_size, role_font_size=role_size, overflowed=overflowed)

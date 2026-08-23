@@ -1,77 +1,76 @@
 # Plantillas graficas
 
-Esta carpeta esta vacia por ahora — aqui es donde suben las artes base reales
-de Gran Auto. El motor de renderizado (`src/gran_auto/render/`) ya esta
-construido y probado con lienzos sinteticos; en cuanto existan los archivos
-descritos abajo, se puede renderizar sobre las artes reales sin cambiar codigo.
-
 ## `templates/comunicados/`
 
-Un PNG por cada clave del JSON maestro de coordenadas
+Un JPG por cada clave del JSON maestro de coordenadas
 (`coordinates/comunicados_coordinates.json`), organizado por categoria:
 
 ```
 comunicados/
-  reclutamiento_interno/12-01.png
-  eventos_internos/01.png
-  eventos_internos/02.png
-  eventos_internos/03.png
-  eventos_internos/04.png
-  rifas/campana_informativa.png
-  rifas/sorteo.png
-  rifas/servicios_disponibles.png
-  campanas_salud/01.png ... 05.png
-  fechas_especiales/01.png ... 08.png
-  hoja_membretada/01.png
-  hoja_membretada/02.png
-  extras/base.png
-  extras/1.png ... 5.png
+  reclutamiento_interno/12-01.jpg ... 12-12.jpg   (las 12 comparten la misma caja de contenido)
+  eventos_internos/01.jpg ... 04.jpg
+  rifas/campana_informativa.jpg, servicios_disponibles.jpg, sorteo.jpg
+  campanas_salud/01.jpg ... 06.jpg                (06 sin coordenadas todavia)
+  fechas_especiales/01.jpg ... 08.jpg
+  hoja_membretada/01.jpg, 02.jpg
+  extras/base.jpg, general.jpg, 1.jpg ... 5.jpg
+  rotacion_interna/01.jpg ... 05.jpg              (sin coordenadas todavia)
+  frases_motivacionales/12-01.jpg ... 12-12.jpg   (sin coordenadas todavia)
 ```
 
-El nombre de archivo debe coincidir exactamente con la clave del JSON
-(ej. `eventos_internos/03.png` para la entrada `"eventos_internos"."03"`).
+Las categorias marcadas "sin coordenadas todavia" tienen las artes organizadas
+pero no aparecen en `comunicados_coordinates.json` — agregalas ahi cuando
+tengas la caja de contenido medida (mismo formato `{x, y, w, h}` que las demas).
 
-## `templates/cumpleanos_mes/`, `templates/cumpleanos_dia/`, `templates/bienvenidas/`
+## `templates/cumpleanos_dia/`, `templates/cumpleanos_mes/`, `templates/bienvenidas/`
 
-Cada carpeta contiene las artes multi-slot (1 a 10 personas) y un
-`slots_config.json` que describe, por variante, el archivo de arte, las
-dimensiones de lienzo esperadas y la caja de cada foto. Ejemplo de
-`slots_config.json` para una variante de 4 personas:
+Cada mes tiene su propia arte (12 disenos distintos para cumpleanos, uno por
+mes) en dos variantes:
 
-```json
-{
-  "variants": {
-    "4": {
-      "file": "arte_n4.png",
-      "canvas": { "w": 4096, "h": 4096 },
-      "slots": [
-        { "index": 0, "x_foto": 300,  "y_foto": 900, "w_foto": 900, "h_foto": 900 },
-        { "index": 1, "x_foto": 1300, "y_foto": 900, "w_foto": 900, "h_foto": 900 },
-        { "index": 2, "x_foto": 2300, "y_foto": 900, "w_foto": 900, "h_foto": 900 },
-        { "index": 3, "x_foto": 3300, "y_foto": 900, "w_foto": 900, "h_foto": 900 }
-      ]
-    }
-  }
-}
+- `cumpleanos_dia/<mes>/nNN.jpg`: usada cuando se anuncia el cumpleanos de un
+  dia especifico (lleva numero de dia).
+- `cumpleanos_mes/<mes>/nNN.jpg`: roster de todos los cumpleanos del mes, sin
+  numero de dia.
+- `bienvenidas/nNN.jpg`: una sola familia de artes (no varia por mes).
+
+`NN` es el numero de personas que caben en esa variante (`n01.jpg` a
+`n10.jpg`, balanceado segun `render/batching.py`). **El nombre del archivo
+debe coincidir con el numero de fotos que realmente caben en esa arte** — el
+sistema lo verifica automaticamente en cada render (ver mas abajo) y falla
+con un error claro si no coincide, en vez de desalinear fotos silenciosamente.
+
+### Deteccion automatica de slots (sin calibracion manual)
+
+El motor NO usa un archivo de configuracion con coordenadas medidas a mano.
+En su lugar, `render/slot_detection.py` analiza la imagen en el momento de
+renderizar:
+
+1. Busca bloques de color blanco puro (`#FFFFFF`) solidos y suficientemente
+   grandes -> esa es la caja exacta de cada foto.
+2. Desde el borde de cada foto, camina hacia afuera hasta detectar el cambio
+   de color que marca el borde real de la tarjeta Polaroid (el marco gris
+   `~#EFEFEF` alrededor) -> esa es la tarjeta completa, usada para acotar
+   verticalmente el nombre/puesto sin que se salgan de la tarjeta.
+3. Ordena los slots en orden de lectura (fila por fila, izquierda a derecha).
+
+Esto significa que **cualquier arte nueva que sigas subiendo solo necesita
+respetar la convencion de foto=blanco puro** — no hay que medir ni configurar
+nada aparte. Para revisar visualmente que la deteccion quedo bien en una
+plantilla nueva:
+
+```
+python scripts/preview_detection.py templates/bienvenidas/n04.jpg
 ```
 
-`cumpleanos_mes/` y `cumpleanos_dia/` ademas aceptan un campo opcional
-`posicion_numero_dia` por variante (caja donde se inyecta el numero del dia
-en ExtraBold). `bienvenidas/` no lo usa.
+Esto genera un PNG en `var/preview/` con la caja de foto en verde y la
+tarjeta completa en rojo sobre la plantilla, para inspeccion rapida.
 
-No es necesario llenar las 10 variantes desde el dia uno — el sistema falla
-con un mensaje claro solo cuando necesita una N que todavia no este
-configurada.
+## `templates/assets/logos/`
 
-### Como medir las cajas de foto
+Logos de marca (con y sin fondo, blanco/negro/color) usados como recursos
+auxiliares, no como plantillas de comunicado.
 
-Usa `scripts/calibrate_slots.py` (herramienta local, no corre en GitHub
-Actions):
+## `reference/`
 
-```
-# Rejilla de coordenadas para leer a ojo
-python scripts/calibrate_slots.py overlay --template templates/bienvenidas/arte_n4.png --step 100
-
-# Asistente interactivo: clic en las esquinas de cada slot, escribe el JSON
-python scripts/calibrate_slots.py wizard --template templates/bienvenidas/arte_n4.png --slots 4 --write
-```
+Archivos de referencia que no son plantillas (ej. el Excel de prueba de datos
+de empleados para cumpleanos), fuera de `templates/` a proposito.

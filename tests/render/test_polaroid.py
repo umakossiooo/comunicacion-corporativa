@@ -63,6 +63,35 @@ def test_render_polaroid_card_shrinks_very_long_name(font_manager):
     assert result.name_font_size < 48
 
 
+def test_render_polaroid_card_respects_card_box_bottom_bound(font_manager):
+    canvas = Image.new("RGB", (1000, 1000), "white")
+    draw = ImageDraw.Draw(canvas)
+    photo = Image.new("RGB", (200, 200), "green")
+    photo_box = PhotoBox(x=50, y=50, w=300, h=300)
+    # tarjeta con muy poco margen inferior: fuerza un shrink adicional
+    card_box = PhotoBox(x=40, y=40, w=320, h=360)
+
+    result = render_polaroid_card(
+        canvas, draw, photo_box, nombre="Ana Garcia", puesto="Analista de RRHH",
+        photo=photo, font_manager=font_manager, card_box=card_box,
+        max_name_font_size=48, min_name_font_size=18,
+    )
+    assert result.name_font_size < 48
+
+
+def test_render_polaroid_card_without_card_box_keeps_old_behavior(font_manager):
+    canvas = Image.new("RGB", (1000, 1000), "white")
+    draw = ImageDraw.Draw(canvas)
+    photo = Image.new("RGB", (600, 600), "green")
+    photo_box = PhotoBox(x=50, y=50, w=400, h=400)
+
+    result = render_polaroid_card(
+        canvas, draw, photo_box, nombre="Ana Garcia", puesto="Analista de RRHH",
+        photo=photo, font_manager=font_manager, card_box=None,
+    )
+    assert result.name_font_size == 48  # max_name_font_size por defecto, sin acotar
+
+
 def test_fetch_employee_photo_raises_on_non_image_content_type():
     fake_response = SimpleNamespace(
         headers={"Content-Type": "text/html"},
