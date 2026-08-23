@@ -1,0 +1,14 @@
+{
+  "enero":      { "hueco_x0": 1786, "hueco_x1": 2056, "y": 470, "h": 120, "mes_x0": 2056, "mes_x1": 2576 },
+  "febrero":    { "hueco_x0": 1702, "hueco_x1": 1962, "y": 470, "h": 120, "mes_x0": 1962, "mes_x1": 2662 },
+  "marzo":      { "hueco_x0": 1761, "hueco_x1": 2045, "y": 470, "h": 120, "mes_x0": 2045, "mes_x1": 2600 },
+  "abril":      { "hueco_x0": 1786, "hueco_x1": 2106, "y": 470, "h": 120, "mes_x0": 2106, "mes_x1": 2576 },
+  "mayo":       { "hueco_x0": 1787, "hueco_x1": 2104, "y": 470, "h": 120, "mes_x0": 2104, "mes_x1": 2576 },
+  "junio":      { "hueco_x0": 1786, "hueco_x1": 2073, "y": 470, "h": 120, "mes_x0": 2073, "mes_x1": 2576 },
+  "julio":      { "hueco_x0": 1786, "hueco_x1": 2109, "y": 470, "h": 120, "mes_x0": 2109, "mes_x1": 2576 },
+  "agosto":     { "hueco_x0": 1713, "hueco_x1": 2011, "y": 470, "h": 120, "mes_x0": 2011, "mes_x1": 2649 },
+  "septiembre": { "hueco_x0": 1551, "hueco_x1": 1864, "y": 470, "h": 120, "mes_x0": 1864, "mes_x1": 2811 },
+  "octubre":    { "hueco_x0": 1669, "hueco_x1": 1985, "y": 470, "h": 120, "mes_x0": 1985, "mes_x1": 2692 },
+  "noviembre":  { "hueco_x0": 1585, "hueco_x1": 1904, "y": 470, "h": 120, "mes_x0": 1904, "mes_x1": 2776 },
+  "diciembre":  { "hueco_x0": 1641, "hueco_x1": 1913, "y": 470, "h": 120, "mes_x0": 1913, "mes_x1": 2720 }
+}
