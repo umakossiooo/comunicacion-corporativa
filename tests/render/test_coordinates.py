@@ -52,3 +52,27 @@ def test_atentamente_is_centered_and_bold_per_json():
     box = get_box(coordinates, "hoja_membretada", "01", field="atentamente")
     assert box.style.align == "center"
     assert box.style.font_weight == "bold"
+
+
+def test_contenido_without_sibling_titulo_gets_embedded_title_styling():
+    coordinates = load_coordinates(COMUNICADOS_COORDINATES_PATH)
+    contenido = get_box(coordinates, "eventos_internos", "01")
+    assert contenido.style.title_size_ratio > 1.0
+
+
+def test_contenido_with_sibling_titulo_does_not_get_embedded_title_styling():
+    coordinates = load_coordinates(COMUNICADOS_COORDINATES_PATH)
+    contenido = get_box(coordinates, "extras", "1", field="contenido")
+    assert contenido.style.title_size_ratio == 1.0
+
+
+def test_contenido_en_rojo_with_sibling_titulo_grande_does_not_get_embedded_title_styling():
+    coordinates = load_coordinates(COMUNICADOS_COORDINATES_PATH)
+    contenido = get_box(coordinates, "extras", "3", field="contenido_en_rojo")
+    assert contenido.style.title_size_ratio == 1.0
+
+
+def test_standalone_titulo_field_does_not_get_embedded_title_styling():
+    coordinates = load_coordinates(COMUNICADOS_COORDINATES_PATH)
+    titulo = get_box(coordinates, "extras", "1", field="titulo")
+    assert titulo.style.title_size_ratio == 1.0

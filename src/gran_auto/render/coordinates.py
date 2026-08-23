@@ -9,6 +9,8 @@ from .. import theme
 from .engine import Align, BoxGeometry, FontWeight, TextBoxStyle
 
 _CENTERED_KEYWORDS = ("titulo", "atentamente")
+_CONTENT_FIELDS = ("contenido", "contenido_en_rojo")
+_TITLE_FIELDS = ("titulo", "titulo_grande")
 
 
 @dataclass(frozen=True)
@@ -28,12 +30,21 @@ def _default_font_weight(field_name: str) -> FontWeight:
     return "bold" if "titulo" in field_name.lower() else "regular"
 
 
-def resolve_box(field_name: str, raw_box: dict[str, Any]) -> ResolvedBox:
+def resolve_box(field_name: str, raw_box: dict[str, Any], has_sibling_title: bool = False) -> ResolvedBox:
     """Convierte una entrada cruda del JSON de coordenadas en (BoxGeometry, TextBoxStyle),
     aplicando los defaults documentados cuando el campo no trae align/font_weight explicitos:
     alineacion centrada para campos titulo*/atentamente, izquierda para el resto;
     peso bold para titulo*, regular para el resto.
+
+    Si `field_name` es un campo de contenido (contenido/contenido_en_rojo) y la
+    clave NO tiene ademas su propia caja titulo/titulo_grande por separado
+    (`has_sibling_title=False`), el primer bloque de texto de esa caja se
+    trata como titulo embebido: mas grande y en title_weight, para
+    distinguirse del resto del cuerpo (ver TextBoxStyle.title_size_ratio).
     """
+    is_content_field = field_name in _CONTENT_FIELDS
+    title_size_ratio = theme.TITLE_SIZE_RATIO_DEFAULT if (is_content_field and not has_sibling_title) else 1.0
+
     geometry = BoxGeometry(x=raw_box["x"], y=raw_box["y"], w=raw_box["w"], h=raw_box["h"])
     style = TextBoxStyle(
         align=raw_box.get("align", _default_align(field_name)),
@@ -46,6 +57,8 @@ def resolve_box(field_name: str, raw_box: dict[str, Any]) -> ResolvedBox:
         padding=raw_box.get("padding", theme.BOX_PADDING_PX),
         bullet_indent_px=raw_box.get("bullet_indent_px", theme.BULLET_INDENT_PX_DEFAULT),
         paragraph_spacing_px=raw_box.get("paragraph_spacing_px", theme.PARAGRAPH_SPACING_PX_DEFAULT),
+        title_size_ratio=raw_box.get("title_size_ratio", title_size_ratio),
+        title_weight=raw_box.get("title_weight", theme.TITLE_WEIGHT_DEFAULT),
     )
     return ResolvedBox(geometry=geometry, style=style)
 
@@ -61,8 +74,10 @@ def load_coordinates(path: Path) -> CoordinatesTable:
     for category, entries in raw.items():
         resolved[category] = {}
         for key, fields in entries.items():
+            has_sibling_title = any(f in fields for f in _TITLE_FIELDS)
             resolved[category][key] = {
-                field_name: resolve_box(field_name, box) for field_name, box in fields.items()
+                field_name: resolve_box(field_name, box, has_sibling_title)
+                for field_name, box in fields.items()
             }
     return resolved
 

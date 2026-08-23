@@ -7,7 +7,7 @@ from typing import Literal
 from PIL import ImageDraw
 
 from .fonts import FontManager, FontWeight
-from .layout import LineBox, WordToken, measure_block_height, tokenize_blocks, wrap_tokens
+from .layout import LineBox, WordToken, measure_block_height, resolve_token_style, tokenize_blocks, wrap_tokens
 from .textmodel import parse_rich_text
 
 logger = logging.getLogger(__name__)
@@ -39,6 +39,11 @@ class TextBoxStyle:
     max_font_size: int = 90
     min_font_size: int = 24
     on_overflow: OverflowStrategy = "clip_ellipsis"
+    title_size_ratio: float = 1.0
+    """Cuando es > 1.0, el primer bloque (la primera linea/parrafo antes de la
+    primera linea en blanco) se trata como titulo: se renderiza en
+    title_weight a font_size*title_size_ratio en vez del tamano/peso base."""
+    title_weight: FontWeight = "extrabold"
 
 
 @dataclass
@@ -46,6 +51,10 @@ class RenderResult:
     font_size_used: int
     overflowed: bool
     lines_rendered: int
+
+
+def _has_title(style: TextBoxStyle) -> bool:
+    return style.title_size_ratio > 1.0
 
 
 def fit_font_size(
@@ -57,10 +66,13 @@ def fit_font_size(
     """Busqueda binaria del mayor tamano de fuente que quepa en la caja.
 
     Retorna (tamano_de_fuente, lineas_envueltas, overflowed). `overflowed` es
-    True solo cuando ni siquiera min_font_size cabe en box.h.
+    True solo cuando ni siquiera min_font_size cabe en box.h. El tamano
+    encontrado es el de la fuente BASE (cuerpo); si style.title_size_ratio
+    aplica, el primer bloque se dibuja mas grande en proporcion a ese tamano.
     """
     blocks = parse_rich_text(raw_text)
-    tokens = tokenize_blocks(blocks)
+    title_block_id = 0 if _has_title(style) else None
+    tokens = tokenize_blocks(blocks, title_block_id=title_block_id)
     max_width = max(box.w - 2 * style.padding, 1)
     max_height = max(box.h - 2 * style.padding, 1)
 
@@ -68,9 +80,13 @@ def fit_font_size(
         return style.min_font_size, [], False
 
     def fits(size: int) -> tuple[bool, list[LineBox]]:
-        lines = wrap_tokens(tokens, font_manager, style.font_weight, size, max_width, style.bullet_indent_px)
+        lines = wrap_tokens(
+            tokens, font_manager, style.font_weight, size, max_width, style.bullet_indent_px,
+            style.title_weight, style.title_size_ratio,
+        )
         height = measure_block_height(
-            lines, font_manager, style.font_weight, size, style.line_spacing, style.paragraph_spacing_px
+            lines, font_manager, style.font_weight, size, style.line_spacing, style.paragraph_spacing_px,
+            style.title_weight, style.title_size_ratio,
         )
         return height <= max_height, lines
 
@@ -145,17 +161,18 @@ def truncate_single_line(text: str, font, max_width_px: int) -> str:
 def _truncate_to_fit(
     lines: list[LineBox],
     font_manager: FontManager,
-    base_weight: FontWeight,
+    style: TextBoxStyle,
     font_size: int,
-    line_spacing_mult: float,
-    paragraph_spacing_px: int,
     max_height: int,
 ) -> list[LineBox]:
     """Recorta lineas finales hasta que quepan en max_height, anexando '...' a
     la ultima linea conservada."""
     kept = list(lines)
     while len(kept) > 1:
-        height = measure_block_height(kept, font_manager, base_weight, font_size, line_spacing_mult, paragraph_spacing_px)
+        height = measure_block_height(
+            kept, font_manager, style.font_weight, font_size, style.line_spacing, style.paragraph_spacing_px,
+            style.title_weight, style.title_size_ratio,
+        )
         if height <= max_height:
             break
         kept.pop()
@@ -163,7 +180,8 @@ def _truncate_to_fit(
     if kept and kept != lines:
         last = kept[-1]
         block_kind: Literal["paragraph", "bullet"] = "bullet" if last.is_bullet_line else "paragraph"
-        ellipsis_token = WordToken(text="…", bold=False, block_kind=block_kind, block_id=last.block_id)
+        is_title = last.tokens[0].is_title if last.tokens else False
+        ellipsis_token = WordToken(text="…", bold=False, block_kind=block_kind, block_id=last.block_id, is_title=is_title)
         kept[-1] = LineBox(
             tokens=[*last.tokens, ellipsis_token],
             is_bullet_line=last.is_bullet_line,
@@ -173,15 +191,22 @@ def _truncate_to_fit(
     return kept
 
 
-def _line_width(line: LineBox, font_manager: FontManager, base_weight: FontWeight, font_size: int) -> float:
-    space_width = font_manager.get(base_weight, font_size).getlength(" ")
+def _line_width(line: LineBox, font_manager: FontManager, style: TextBoxStyle, font_size: int) -> float:
     total = 0.0
     for index, token in enumerate(line.tokens):
-        weight: FontWeight = "bold" if token.bold else base_weight
-        total += font_manager.get(weight, font_size).getlength(token.text)
+        weight, size = resolve_token_style(token, style.font_weight, font_size, style.title_weight, style.title_size_ratio)
+        font = font_manager.get(weight, size)
+        total += font.getlength(token.text)
         if index < len(line.tokens) - 1:
-            total += space_width
+            total += font.getlength(" ")
     return total
+
+
+def _line_metrics(line: LineBox, font_manager: FontManager, style: TextBoxStyle, font_size: int) -> tuple[int, int]:
+    if not line.tokens:
+        return font_manager.get(style.font_weight, font_size).getmetrics()
+    weight, size = resolve_token_style(line.tokens[0], style.font_weight, font_size, style.title_weight, style.title_size_ratio)
+    return font_manager.get(weight, size).getmetrics()
 
 
 def render_text_box(
@@ -197,21 +222,17 @@ def render_text_box(
 
     if overflowed:
         if style.on_overflow == "clip_ellipsis":
-            lines = _truncate_to_fit(
-                lines, font_manager, style.font_weight, font_size,
-                style.line_spacing, style.paragraph_spacing_px, max_height,
-            )
+            lines = _truncate_to_fit(lines, font_manager, style, font_size, max_height)
         logger.warning(
             "El texto no cabe en la caja (%dx%d) incluso al tamano minimo %dpx; se aplico on_overflow=%s",
             box.w, box.h, style.min_font_size, style.on_overflow,
         )
 
     total_height = measure_block_height(
-        lines, font_manager, style.font_weight, font_size, style.line_spacing, style.paragraph_spacing_px
+        lines, font_manager, style.font_weight, font_size, style.line_spacing, style.paragraph_spacing_px,
+        style.title_weight, style.title_size_ratio,
     )
-    font = font_manager.get(style.font_weight, font_size)
-    ascent, descent = font.getmetrics()
-    line_height = (ascent + descent) * style.line_spacing
+    base_font = font_manager.get(style.font_weight, font_size)
 
     if style.vertical_align == "top":
         cursor_y = box.y + style.padding
@@ -228,8 +249,11 @@ def render_text_box(
             cursor_y += style.paragraph_spacing_px
         last_block_id = line.block_id
 
+        ascent, descent = _line_metrics(line, font_manager, style, font_size)
+        line_height = (ascent + descent) * style.line_spacing
+
         indent = style.bullet_indent_px if line.is_bullet_line else 0
-        line_width = _line_width(line, font_manager, style.font_weight, font_size)
+        line_width = _line_width(line, font_manager, style, font_size)
 
         if style.align == "center":
             x_start = box.x + style.padding + indent + (max_width - indent - line_width) / 2
@@ -239,15 +263,14 @@ def render_text_box(
             x_start = box.x + style.padding + indent
 
         if line.is_bullet_line and line.is_first_line_of_block:
-            draw.text((box.x + style.padding, cursor_y), "•", font=font, fill=fill)
+            draw.text((box.x + style.padding, cursor_y), "•", font=base_font, fill=fill)
 
         cursor_x = x_start
-        space_width = font.getlength(" ")
         for token in line.tokens:
-            weight: FontWeight = "bold" if token.bold else style.font_weight
-            token_font = font_manager.get(weight, font_size)
+            weight, size = resolve_token_style(token, style.font_weight, font_size, style.title_weight, style.title_size_ratio)
+            token_font = font_manager.get(weight, size)
             draw.text((cursor_x, cursor_y), token.text, font=token_font, fill=fill)
-            cursor_x += token_font.getlength(token.text) + space_width
+            cursor_x += token_font.getlength(token.text) + token_font.getlength(" ")
 
         cursor_y += line_height
 

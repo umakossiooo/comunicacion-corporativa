@@ -6,11 +6,16 @@ COLOR_TEXT_DEFAULT = "#1A1D20"
 COLOR_POLAROID_NAME = "#1A1D20"
 COLOR_POLAROID_ROLE = "#4A5568"
 
-FONT_MAX_SIZE_DEFAULT = 90
+FONT_MAX_SIZE_DEFAULT = 110
 FONT_MIN_SIZE_DEFAULT = 24
 LINE_SPACING_DEFAULT = 1.35
 PARAGRAPH_SPACING_PX_DEFAULT = 18
 BULLET_INDENT_PX_DEFAULT = 40
+
+TITLE_SIZE_RATIO_DEFAULT = 1.3
+"""Cuanto mas grande se dibuja el titulo (primer bloque) respecto al cuerpo,
+en las cajas 'contenido' que no tienen su propia caja 'titulo' separada."""
+TITLE_WEIGHT_DEFAULT = "extrabold"
 
 POLAROID_TEXT_GAP_PX = 10
 POLAROID_ROLE_MARGIN_TOP_PX = 4

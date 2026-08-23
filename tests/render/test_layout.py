@@ -1,4 +1,4 @@
-from gran_auto.render.layout import LineBox, WordToken, measure_block_height, tokenize_blocks, wrap_tokens
+from gran_auto.render.layout import LineBox, WordToken, measure_block_height, resolve_token_style, tokenize_blocks, wrap_tokens
 from gran_auto.render.textmodel import parse_rich_text
 
 
@@ -44,6 +44,58 @@ def test_bullet_lines_reserve_indent_on_every_wrapped_line(font_manager):
     assert all(line.is_bullet_line for line in lines)
     assert lines[0].is_first_line_of_block is True
     assert all(not line.is_first_line_of_block for line in lines[1:])
+
+
+def test_tokenize_blocks_marks_title_block(font_manager):
+    tokens = tokenize_blocks(parse_rich_text("Titulo\n\nCuerpo del mensaje"), title_block_id=0)
+    assert all(t.is_title for t in tokens if t.block_id == 0)
+    assert all(not t.is_title for t in tokens if t.block_id != 0)
+
+
+def test_tokenize_blocks_no_title_by_default():
+    tokens = tokenize_blocks(parse_rich_text("Titulo\n\nCuerpo del mensaje"))
+    assert all(not t.is_title for t in tokens)
+
+
+def test_resolve_token_style_title_uses_title_weight_and_scaled_size():
+    title_token = WordToken(text="Titulo", bold=False, block_kind="paragraph", block_id=0, is_title=True)
+    weight, size = resolve_token_style(title_token, "regular", 40, title_weight="extrabold", title_size_ratio=1.5)
+    assert weight == "extrabold"
+    assert size == 60
+
+
+def test_resolve_token_style_non_title_ignores_title_params():
+    body_token = WordToken(text="cuerpo", bold=False, block_kind="paragraph", block_id=1, is_title=False)
+    weight, size = resolve_token_style(body_token, "regular", 40, title_weight="extrabold", title_size_ratio=1.5)
+    assert weight == "regular"
+    assert size == 40
+
+
+def test_wrap_tokens_title_line_wraps_wider_than_body_at_same_pixel_budget(font_manager):
+    """Un titulo mas grande debe envolver antes (menos palabras por linea)
+    que el cuerpo al mismo ancho, porque cada palabra ocupa mas espacio."""
+    text = "Una palabra clave muy larga para el titulo"
+    title_tokens = tokenize_blocks(parse_rich_text(text), title_block_id=0)
+    body_tokens = tokenize_blocks(parse_rich_text(text))
+
+    title_lines = wrap_tokens(title_tokens, font_manager, "regular", 30, max_width_px=400, title_size_ratio=1.5)
+    body_lines = wrap_tokens(body_tokens, font_manager, "regular", 30, max_width_px=400, title_size_ratio=1.0)
+
+    assert len(title_lines) >= len(body_lines)
+
+
+def test_measure_block_height_title_line_taller_than_body_line(font_manager):
+    title_line = LineBox(
+        tokens=[WordToken(text="Titulo", bold=False, block_kind="paragraph", block_id=0, is_title=True)],
+        is_bullet_line=False, is_first_line_of_block=True, block_id=0,
+    )
+    body_line = LineBox(
+        tokens=[WordToken(text="Titulo", bold=False, block_kind="paragraph", block_id=0, is_title=False)],
+        is_bullet_line=False, is_first_line_of_block=True, block_id=0,
+    )
+    title_height = measure_block_height([title_line], font_manager, "regular", 30, 1.0, 18, title_size_ratio=1.5)
+    body_height = measure_block_height([body_line], font_manager, "regular", 30, 1.0, 18, title_size_ratio=1.5)
+    assert title_height > body_height
 
 
 def _line(text: str, block_id: int) -> LineBox:
