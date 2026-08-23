@@ -1,0 +1,311 @@
+{
+  "Reclutamiento interno 12-01.jpg": {
+    "paleta_detectada": ["#B85259"],
+    "contenido": {
+      "color": "#B85259",
+      "contraste": 4.66,
+      "origen": "paleta",
+      "requiere_revision": false,
+      "fondo_local": "#FCFCFC"
+    }
+  },
+  "Eventos internos-01.jpg": {
+    "paleta_detectada": ["#D5E8FA", "#A8CDF1", "#93C3F0", "#85BDF1", "#82B6E7", "#5C87C0"],
+    "contenido": {
+      "color": "#000000",
+      "contraste": 12.83,
+      "origen": "neutro",
+      "requiere_revision": false,
+      "fondo_local": "#AACEF3"
+    }
+  },
+  "Eventos internos-02.jpg": {
+    "paleta_detectada": ["#D94E4F"],
+    "contenido": {
+      "color": "#000000",
+      "contraste": 21.0,
+      "origen": "neutro",
+      "requiere_revision": false,
+      "fondo_local": "#FFFFFF"
+    }
+  },
+  "Eventos internos-03.jpg": {
+    "paleta_detectada": ["#DEEFE9", "#B8D9CA", "#7DBFAA", "#338462"],
+    "contenido": {
+      "color": "#000000",
+      "contraste": 18.46,
+      "origen": "neutro",
+      "requiere_revision": false,
+      "fondo_local": "#E7F3EF"
+    }
+  },
+  "Eventos internos-04.jpg": {
+    "paleta_detectada": ["#FEE3D8", "#D6DBEF", "#C0B1FD", "#A298BC"],
+    "contenido": {
+      "color": "#000000",
+      "contraste": 20.67,
+      "origen": "neutro",
+      "requiere_revision": false,
+      "fondo_local": "#FDFDFF"
+    }
+  },
+  "Rifa_CAMPAÑA INFORMATIVA.jpg": {
+    "paleta_detectada": ["#DCEFE5", "#ACD8C2", "#0F9E53"],
+    "contenido": {
+      "color": "#000000",
+      "contraste": 21.0,
+      "origen": "neutro",
+      "requiere_revision": false,
+      "fondo_local": "#FFFFFF"
+    }
+  },
+  "Sorteo.jpg": {
+    "paleta_detectada": ["#FFF7B1", "#F5F3E6", "#F0C34C", "#3FADAC", "#C74E2E"],
+    "contenido": {
+      "color": "#C74E2E",
+      "contraste": 4.61,
+      "origen": "paleta",
+      "requiere_revision": false,
+      "fondo_local": "#FFFFFF"
+    }
+  },
+  "Rifa_SERVICIOS DISPONIBLES.jpg": {
+    "paleta_detectada": ["#F6E8B6", "#79D3FA"],
+    "contenido": {
+      "color": "#000000",
+      "contraste": 20.21,
+      "origen": "neutro",
+      "requiere_revision": false,
+      "fondo_local": "#F4FCFF"
+    }
+  },
+  "Campañas de salud-02.jpg": {
+    "paleta_detectada": ["#A2D5C7", "#398F75"],
+    "contenido": {
+      "color": "#000000",
+      "contraste": 21.0,
+      "origen": "neutro",
+      "requiere_revision": false,
+      "fondo_local": "#FFFFFF"
+    }
+  },
+  "Campañas de salud-03.jpg": {
+    "paleta_detectada": ["#AFC5DA"],
+    "contenido": {
+      "color": "#000000",
+      "contraste": 20.29,
+      "origen": "neutro",
+      "requiere_revision": false,
+      "fondo_local": "#FBFBFB"
+    }
+  },
+  "Campañas de salud-04.jpg": {
+    "paleta_detectada": ["#E9F4FE", "#CFE7FB", "#56A1EB"],
+    "contenido": {
+      "color": "#000000",
+      "contraste": 20.63,
+      "origen": "neutro",
+      "requiere_revision": false,
+      "fondo_local": "#FCFDFF"
+    }
+  },
+  "Campañas de salud-05.jpg": {
+    "paleta_detectada": ["#D3EBFA", "#C2E2F6", "#B4DCF5", "#A3D3F3", "#76BCEB", "#2C8EDC"],
+    "contenido": {
+      "color": "#000000",
+      "contraste": 11.41,
+      "origen": "neutro",
+      "requiere_revision": false,
+      "fondo_local": "#8BC6EE"
+    }
+  },
+  "Fechas especiales-01.jpg": {
+    "paleta_detectada": ["#A5AEC4"],
+    "contenido": {
+      "color": "#000000",
+      "contraste": 19.58,
+      "origen": "neutro",
+      "requiere_revision": false,
+      "fondo_local": "#F4F7FE"
+    }
+  },
+  "Fechas especiales-02.jpg": {
+    "paleta_detectada": ["#D4B9C0"],
+    "contenido": {
+      "color": "#000000",
+      "contraste": 19.73,
+      "origen": "neutro",
+      "requiere_revision": false,
+      "fondo_local": "#FFF5FD"
+    }
+  },
+  "Fechas especiales-03.jpg": {
+    "paleta_detectada": ["#BD9FAA"],
+    "contenido": {
+      "color": "#000000",
+      "contraste": 20.15,
+      "origen": "neutro",
+      "requiere_revision": false,
+      "fondo_local": "#F9FAFF"
+    }
+  },
+  "Fechas especiales-04.jpg": {
+    "paleta_detectada": ["#B6CDB6"],
+    "contenido": {
+      "color": "#000000",
+      "contraste": 20.74,
+      "origen": "neutro",
+      "requiere_revision": false,
+      "fondo_local": "#FAFFF9"
+    }
+  },
+  "Fechas especiales-05.jpg": {
+    "paleta_detectada": ["#D5B9A9"],
+    "contenido": {
+      "color": "#000000",
+      "contraste": 20.37,
+      "origen": "neutro",
+      "requiere_revision": false,
+      "fondo_local": "#FFFBF5"
+    }
+  },
+  "Fechas especiales-06.jpg": {
+    "paleta_detectada": ["#C3B3C6"],
+    "contenido": {
+      "color": "#000000",
+      "contraste": 20.37,
+      "origen": "neutro",
+      "requiere_revision": false,
+      "fondo_local": "#FFFAFF"
+    }
+  },
+  "Fechas especiales-07.jpg": {
+    "paleta_detectada": ["#C1BCB5"],
+    "contenido": {
+      "color": "#000000",
+      "contraste": 20.74,
+      "origen": "neutro",
+      "requiere_revision": false,
+      "fondo_local": "#FAFFF9"
+    }
+  },
+  "Fechas especiales-08.jpg": {
+    "paleta_detectada": ["#D3CDBB"],
+    "contenido": {
+      "color": "#000000",
+      "contraste": 20.81,
+      "origen": "neutro",
+      "requiere_revision": false,
+      "fondo_local": "#FFFEFA"
+    }
+  },
+  "Hoja membretada 02.jpg": {
+    "paleta_detectada": ["#CDCCCB", "#908F8E", "#343232"],
+    "contenido": {
+      "color": "#343232",
+      "contraste": 12.74,
+      "origen": "paleta",
+      "requiere_revision": false,
+      "fondo_local": "#FFFFFF"
+    }
+  },
+  "Hoja membretada-01.jpg": {
+    "paleta_detectada": ["#CECDCD", "#929190", "#353433"],
+    "contenido": {
+      "color": "#353433",
+      "contraste": 12.42,
+      "origen": "paleta",
+      "requiere_revision": false,
+      "fondo_local": "#FFFFFF"
+    },
+    "atentamente": {
+      "color": "#353433",
+      "contraste": 12.42,
+      "origen": "paleta",
+      "requiere_revision": false,
+      "fondo_local": "#FFFFFF"
+    }
+  },
+  "extras .jpg": {
+    "paleta_detectada": ["#F2D0D0", "#B10207", "#B00205", "#BC0101", "#BC0000", "#B60002"],
+    "contenido": {
+      "color": "#B00205",
+      "contraste": 7.35,
+      "origen": "paleta",
+      "requiere_revision": false,
+      "fondo_local": "#FFFFFF"
+    }
+  },
+  "Extras(1).jpg": {
+    "paleta_detectada": ["#BC7177"],
+    "contenido": {
+      "color": "#000000",
+      "contraste": 19.09,
+      "origen": "neutro",
+      "requiere_revision": false,
+      "fondo_local": "#F4F4F4"
+    },
+    "titulo": {
+      "color": "#000000",
+      "contraste": 19.09,
+      "origen": "neutro",
+      "requiere_revision": false,
+      "fondo_local": "#F4F4F4"
+    }
+  },
+  "Extras(2).jpg": {
+    "paleta_detectada": ["#ACA1A3"],
+    "contenido": {
+      "color": "#000000",
+      "contraste": 19.6,
+      "origen": "neutro",
+      "requiere_revision": false,
+      "fondo_local": "#F7F7F7"
+    }
+  },
+  "extras(3).jpg": {
+    "paleta_detectada": ["#EBB3B7", "#C62B37", "#C21A27", "#C11624"],
+    "titulo_grande": {
+      "color": "#FFFFFF",
+      "contraste": 6.05,
+      "origen": "confirmado por el usuario",
+      "requiere_revision": false
+    },
+    "contenido_en_rojo": {
+      "color": "#FFFFFF",
+      "contraste": 6.05,
+      "origen": "neutro",
+      "requiere_revision": false
+    }
+  },
+  "Extras(4).jpg": {
+    "paleta_detectada": ["#BA5F65"],
+    "contenido": {
+      "color": "#000000",
+      "contraste": 19.6,
+      "origen": "neutro",
+      "requiere_revision": false,
+      "fondo_local": "#F7F7F7"
+    }
+  },
+  "Extras(5).jpg": {
+    "paleta_detectada": ["#E3A3A7", "#D7757C", "#DB555F", "#C9525B", "#CE3C47", "#BB2732"],
+    "contenido": {
+      "color": "#000000",
+      "contraste": 4.62,
+      "origen": "neutro",
+      "requiere_revision": false,
+      "fondo_local": "#CF4550"
+    }
+  },
+  "Extras.jpg": {
+    "paleta_detectada": ["#F1D695", "#EAC363", "#E9BE52", "#E4B33B"],
+    "contenido": {
+      "color": "#000000",
+      "contraste": 21.0,
+      "origen": "neutro",
+      "requiere_revision": false,
+      "fondo_local": "#FFFFFF"
+    }
+  }
+}

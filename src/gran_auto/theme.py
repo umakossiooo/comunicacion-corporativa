@@ -2,8 +2,12 @@
 
 BOX_PADDING_PX = 25
 
-COLOR_TEXT_DEFAULT = "#1A1D20"
-COLOR_POLAROID_NAME = "#1A1D20"
+COLOR_TEXT_DEFAULT = "#2D3748"
+"""Gris carbon corporativo para texto principal sobre fondos claros/blancos
+(NUNCA negro puro #000000). Las plantillas de fondo oscuro (ej. extras/3)
+fuerzan blanco (#FFFFFF) via color_override en coordinates.json -- esa
+excepcion se define por caja, no aqui."""
+COLOR_POLAROID_NAME = "#2D3748"
 COLOR_POLAROID_ROLE = "#4A5568"
 
 FONT_MAX_SIZE_DEFAULT = 110
