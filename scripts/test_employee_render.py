@@ -1,10 +1,9 @@
-"""Prueba end-to-end: pega una foto de empleado real en una plantilla de
-cumpleanos, dibuja nombre/puesto (acotados por la tarjeta detectada via
-deteccion automatica de slots) y el numero del dia (via coordenadas offline
-precalculadas en coordinates/coordenadas_numero_dia.json).
+"""Prueba end-to-end: pega una foto de empleado real en plantillas reales de
+cumpleanos y bienvenidas, usando deteccion automatica de slots + el motor de
+roster compartido (render/roster.py).
 
 Uso:
-    python scripts/test_employee_render.py <foto> [--template PATH] [--mes MES] [--dia N]
+    python scripts/test_employee_render.py <foto> [--mes MES] [--dia N]
 """
 from __future__ import annotations
 
@@ -20,11 +19,12 @@ from gran_auto.config import COORDINATES_DIR, FONT_FILES
 from gran_auto.render.day_number import draw_day_number, load_day_number_coordinates
 from gran_auto.render.fonts import FontManager
 from gran_auto.render.polaroid import PhotoBox, render_polaroid_card
+from gran_auto.render.roster import RosterPerson, render_roster
 from gran_auto.render.slot_detection import detect_photo_slots
 
 DEFAULT_TEMPLATE = Path("templates/cumpleanos_dia/marzo/n01.jpg")
-DEFAULT_TEMPLATE_MULTI = Path("templates/cumpleanos_dia/marzo/n04.jpg")
-DEFAULT_TEMPLATE_MONTHLY = Path("templates/cumpleanos_mes/marzo/n04.jpg")
+CUMPLEANOS_MES_DIR = Path("templates/cumpleanos_mes/marzo")
+BIENVENIDAS_DIR = Path("templates/bienvenidas")
 DAY_NUMBER_COORDINATES_PATH = COORDINATES_DIR / "coordenadas_numero_dia.json"
 
 
@@ -49,43 +49,6 @@ def render_single(template_path: Path, photo_path: Path, nombre: str, puesto: st
     return canvas
 
 
-def render_multi(template_path: Path, photo_path: Path, nombre: str, puesto: str, font_manager: FontManager) -> Image.Image:
-    canvas = Image.open(template_path).convert("RGB")
-    draw = ImageDraw.Draw(canvas)
-    slots = detect_photo_slots(canvas)
-    photo = Image.open(photo_path).convert("RGB")
-
-    for i, slot in enumerate(slots):
-        photo_box = PhotoBox(slot.photo_box.x, slot.photo_box.y, slot.photo_box.w, slot.photo_box.h)
-        card_box = PhotoBox(slot.card_box.x, slot.card_box.y, slot.card_box.w, slot.card_box.h)
-        render_polaroid_card(
-            canvas, draw, photo_box, nombre=f"{nombre} {i+1}", puesto=puesto,
-            photo=photo, font_manager=font_manager, card_box=card_box,
-        )
-    return canvas
-
-
-def render_monthly_roster(template_path: Path, photo_path: Path, nombre: str, puesto: str, month: str, font_manager: FontManager) -> Image.Image:
-    """Roster de cumpleanos_mes: cada tarjeta agrega el dia de esa persona
-    debajo del puesto (extra_line), a diferencia de cumpleanos_dia/bienvenidas."""
-    canvas = Image.open(template_path).convert("RGB")
-    draw = ImageDraw.Draw(canvas)
-    slots = detect_photo_slots(canvas)
-    photo = Image.open(photo_path).convert("RGB")
-
-    sample_days = [3, 12, 21, 28, 7, 16, 25, 30, 9, 18]
-    for i, slot in enumerate(slots):
-        photo_box = PhotoBox(slot.photo_box.x, slot.photo_box.y, slot.photo_box.w, slot.photo_box.h)
-        card_box = PhotoBox(slot.card_box.x, slot.card_box.y, slot.card_box.w, slot.card_box.h)
-        day = sample_days[i % len(sample_days)]
-        render_polaroid_card(
-            canvas, draw, photo_box, nombre=f"{nombre} {i+1}", puesto=puesto,
-            photo=photo, font_manager=font_manager, card_box=card_box,
-            extra_line=f"{day} de {month}",
-        )
-    return canvas
-
-
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("photo")
@@ -100,21 +63,41 @@ def main() -> None:
     font_manager = FontManager(FONT_FILES)
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
+    photo = Image.open(args.photo).convert("RGB")
 
     single = render_single(Path(args.template), Path(args.photo), args.nombre, args.puesto, args.mes, args.dia, font_manager)
     single_path = out_dir / "employee_test_single.png"
     single.save(single_path)
     print("guardado:", single_path)
 
-    multi = render_multi(DEFAULT_TEMPLATE_MULTI, Path(args.photo), "Empleado", args.puesto, font_manager)
+    multi_people = [RosterPerson(nombre=f"Empleado {i+1}", puesto=args.puesto, photo=photo) for i in range(4)]
+    multi = render_roster(Path("templates/cumpleanos_dia") / args.mes, multi_people, font_manager)
     multi_path = out_dir / "employee_test_multi.png"
-    multi.save(multi_path)
+    multi.canvas.save(multi_path)
     print("guardado:", multi_path)
 
-    monthly = render_monthly_roster(DEFAULT_TEMPLATE_MONTHLY, Path(args.photo), "Empleado", args.puesto, args.mes, font_manager)
+    sample_days = [3, 12, 21, 28]
+    monthly_people = [
+        RosterPerson(nombre=f"Empleado {i+1}", puesto=args.puesto, photo=photo, extra_line=f"{sample_days[i]} de {args.mes}")
+        for i in range(4)
+    ]
+    monthly = render_roster(CUMPLEANOS_MES_DIR, monthly_people, font_manager)
     monthly_path = out_dir / "employee_test_monthly.png"
-    monthly.save(monthly_path)
+    monthly.canvas.save(monthly_path)
     print("guardado:", monthly_path)
+
+    bienvenidas_people = [
+        RosterPerson(nombre=nombre, puesto=puesto, photo=photo)
+        for nombre, puesto in [
+            ("Carla Mendoza", "Ejecutiva de Ventas"),
+            ("Luis Fernando Ortiz", "Tecnico de Servicio"),
+            ("Paola Jimenez", "Coordinadora de Marketing"),
+        ]
+    ]
+    bienvenidas = render_roster(BIENVENIDAS_DIR, bienvenidas_people, font_manager)
+    bienvenidas_path = out_dir / "employee_test_bienvenidas.png"
+    bienvenidas.canvas.save(bienvenidas_path)
+    print("guardado:", bienvenidas_path)
 
 
 if __name__ == "__main__":
