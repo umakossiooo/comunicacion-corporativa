@@ -72,9 +72,13 @@ class PolaroidResult:
     overflowed: bool
 
 
-def _caption_block_height(name_size: int, font_manager: FontManager, role_margin_top_px: int) -> tuple[int, int]:
+def _caption_block_height(
+    name_size: int, font_manager: FontManager, role_margin_top_px: int, has_extra_line: bool
+) -> tuple[int, int]:
     """Retorna (alto_total_bloque, alto_linea_nombre) para un name_size dado,
-    con role_size derivado como POLAROID_ROLE_SIZE_RATIO del nombre."""
+    con role_size derivado como POLAROID_ROLE_SIZE_RATIO del nombre. Si
+    has_extra_line, suma una tercera linea del mismo tamano que el puesto
+    (ej. el dia de cumpleanos en el roster mensual)."""
     name_font = font_manager.get("bold", name_size)
     name_ascent, name_descent = name_font.getmetrics()
     name_line_height = name_ascent + name_descent
@@ -84,7 +88,10 @@ def _caption_block_height(name_size: int, font_manager: FontManager, role_margin
     role_ascent, role_descent = role_font.getmetrics()
     role_line_height = role_ascent + role_descent
 
-    return name_line_height + role_margin_top_px + role_line_height, name_line_height
+    total = name_line_height + role_margin_top_px + role_line_height
+    if has_extra_line:
+        total += role_margin_top_px + role_line_height
+    return total, name_line_height
 
 
 def render_polaroid_card(
@@ -96,6 +103,7 @@ def render_polaroid_card(
     photo: Image.Image,
     font_manager: FontManager,
     card_box: PhotoBox | None = None,
+    extra_line: str | None = None,
     name_color: str = theme.COLOR_POLAROID_NAME,
     role_color: str = theme.COLOR_POLAROID_ROLE,
     text_gap_px: int = theme.POLAROID_TEXT_GAP_PX,
@@ -117,6 +125,11 @@ def render_polaroid_card(
     verticalmente para no rebasar el borde inferior real de la tarjeta:
     ademas del auto-shrink por ancho, se reduce el tamano si el bloque
     nombre+puesto no cabe entre el fondo de la foto y el fondo de la tarjeta.
+
+    `extra_line` agrega una tercera linea centrada debajo del puesto, mismo
+    estilo (Regular, color de puesto) y tamano que este. Se usa solo en el
+    roster de cumpleanos del mes (el dia de cumpleanos de cada persona) --
+    en cumpleanos_dia y bienvenidas simplemente no se pasa.
     """
     cropped = smart_crop_center(photo, photo_box.w, photo_box.h)
     canvas.paste(cropped, (photo_box.x, photo_box.y))
@@ -127,10 +140,11 @@ def render_polaroid_card(
 
     name_size = fit_single_line_font_size(nombre, font_manager, "bold", w_texto, max_name_font_size, min_name_font_size)
 
+    has_extra_line = extra_line is not None
     if card_box is not None:
         available_height = (card_box.y + card_box.h - caption_bottom_padding_px) - y_texto
         while name_size > min_name_font_size:
-            block_height, _ = _caption_block_height(name_size, font_manager, role_margin_top_px)
+            block_height, _ = _caption_block_height(name_size, font_manager, role_margin_top_px, has_extra_line)
             if block_height <= available_height:
                 break
             name_size -= 1
@@ -152,9 +166,21 @@ def render_polaroid_card(
     role_y = y_texto + name_line_height + role_margin_top_px
     draw.text((role_x, role_y), display_role, font=role_font, fill=role_color)
 
+    role_ascent, role_descent = role_font.getmetrics()
+    role_line_height = role_ascent + role_descent
+    caption_bottom = role_y + role_line_height
+
+    display_extra_line = extra_line
+    if has_extra_line:
+        display_extra_line = truncate_single_line(extra_line, role_font, w_texto)
+        extra_width = role_font.getlength(display_extra_line)
+        extra_x = x_texto + (w_texto - extra_width) / 2
+        extra_y = role_y + role_line_height + role_margin_top_px
+        draw.text((extra_x, extra_y), display_extra_line, font=role_font, fill=role_color)
+        caption_bottom = extra_y + role_line_height
+
     overflowed = display_name != nombre or display_role != puesto
+    overflowed = overflowed or (has_extra_line and display_extra_line != extra_line)
     if card_box is not None:
-        role_ascent, role_descent = role_font.getmetrics()
-        caption_bottom = role_y + role_ascent + role_descent
         overflowed = overflowed or caption_bottom > (card_box.y + card_box.h)
     return PolaroidResult(name_font_size=name_size, role_font_size=role_size, overflowed=overflowed)

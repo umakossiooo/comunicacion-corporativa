@@ -24,6 +24,7 @@ from gran_auto.render.slot_detection import detect_photo_slots
 
 DEFAULT_TEMPLATE = Path("templates/cumpleanos_dia/marzo/n01.jpg")
 DEFAULT_TEMPLATE_MULTI = Path("templates/cumpleanos_dia/marzo/n04.jpg")
+DEFAULT_TEMPLATE_MONTHLY = Path("templates/cumpleanos_mes/marzo/n04.jpg")
 DAY_NUMBER_COORDINATES_PATH = COORDINATES_DIR / "coordenadas_numero_dia.json"
 
 
@@ -64,6 +65,27 @@ def render_multi(template_path: Path, photo_path: Path, nombre: str, puesto: str
     return canvas
 
 
+def render_monthly_roster(template_path: Path, photo_path: Path, nombre: str, puesto: str, month: str, font_manager: FontManager) -> Image.Image:
+    """Roster de cumpleanos_mes: cada tarjeta agrega el dia de esa persona
+    debajo del puesto (extra_line), a diferencia de cumpleanos_dia/bienvenidas."""
+    canvas = Image.open(template_path).convert("RGB")
+    draw = ImageDraw.Draw(canvas)
+    slots = detect_photo_slots(canvas)
+    photo = Image.open(photo_path).convert("RGB")
+
+    sample_days = [3, 12, 21, 28, 7, 16, 25, 30, 9, 18]
+    for i, slot in enumerate(slots):
+        photo_box = PhotoBox(slot.photo_box.x, slot.photo_box.y, slot.photo_box.w, slot.photo_box.h)
+        card_box = PhotoBox(slot.card_box.x, slot.card_box.y, slot.card_box.w, slot.card_box.h)
+        day = sample_days[i % len(sample_days)]
+        render_polaroid_card(
+            canvas, draw, photo_box, nombre=f"{nombre} {i+1}", puesto=puesto,
+            photo=photo, font_manager=font_manager, card_box=card_box,
+            extra_line=f"{day} de {month}",
+        )
+    return canvas
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("photo")
@@ -88,6 +110,11 @@ def main() -> None:
     multi_path = out_dir / "employee_test_multi.png"
     multi.save(multi_path)
     print("guardado:", multi_path)
+
+    monthly = render_monthly_roster(DEFAULT_TEMPLATE_MONTHLY, Path(args.photo), "Empleado", args.puesto, args.mes, font_manager)
+    monthly_path = out_dir / "employee_test_monthly.png"
+    monthly.save(monthly_path)
+    print("guardado:", monthly_path)
 
 
 if __name__ == "__main__":
