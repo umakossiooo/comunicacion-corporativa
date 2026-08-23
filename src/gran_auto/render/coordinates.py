@@ -30,6 +30,12 @@ def _default_font_weight(field_name: str) -> FontWeight:
     return "bold" if "titulo" in field_name.lower() else "regular"
 
 
+def _default_max_font_size(field_name: str) -> int:
+    if field_name in _TITLE_FIELDS:
+        return theme.TITLE_FIELD_MAX_FONT_SIZE
+    return theme.FONT_MAX_SIZE_DEFAULT
+
+
 def resolve_box(field_name: str, raw_box: dict[str, Any], has_sibling_title: bool = False) -> ResolvedBox:
     """Convierte una entrada cruda del JSON de coordenadas en (BoxGeometry, TextBoxStyle),
     aplicando los defaults documentados cuando el campo no trae align/font_weight explicitos:
@@ -41,6 +47,11 @@ def resolve_box(field_name: str, raw_box: dict[str, Any], has_sibling_title: boo
     (`has_sibling_title=False`), el primer bloque de texto de esa caja se
     trata como titulo embebido: mas grande y en title_weight, para
     distinguirse del resto del cuerpo (ver TextBoxStyle.title_size_ratio).
+
+    Los campos titulo/titulo_grande STANDALONE (todo el campo es titulo, ej.
+    extras/1 y extras/3) usan un max_font_size mucho mas alto que el resto
+    (TITLE_FIELD_MAX_FONT_SIZE) para que el auto-shrink los deje llenar toda
+    su caja en vez de topar en el limite pensado para parrafos de cuerpo.
     """
     is_content_field = field_name in _CONTENT_FIELDS
     title_size_ratio = theme.TITLE_SIZE_RATIO_DEFAULT if (is_content_field and not has_sibling_title) else 1.0
@@ -51,7 +62,7 @@ def resolve_box(field_name: str, raw_box: dict[str, Any], has_sibling_title: boo
         vertical_align=raw_box.get("vertical_align", "middle"),
         font_weight=raw_box.get("font_weight", _default_font_weight(field_name)),
         color_override=raw_box.get("color_override"),
-        max_font_size=raw_box.get("max_font_size", theme.FONT_MAX_SIZE_DEFAULT),
+        max_font_size=raw_box.get("max_font_size", _default_max_font_size(field_name)),
         min_font_size=raw_box.get("min_font_size", theme.FONT_MIN_SIZE_DEFAULT),
         line_spacing=raw_box.get("line_spacing", theme.LINE_SPACING_DEFAULT),
         padding=raw_box.get("padding", theme.BOX_PADDING_PX),
