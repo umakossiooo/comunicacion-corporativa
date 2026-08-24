@@ -33,12 +33,25 @@ BODY_TEXT = (
 TITULO_TEXT = "Titulo de Ejemplo"
 ATENTAMENTE_TEXT = "Direccion de Recursos Humanos"
 
+# fechas_especiales son tarjetas conmemorativas de una fecha puntual (ej. "Dia
+# de la Independencia"): el mensaje real es breve, no un anuncio corporativo
+# con vinetas -- usar el mismo BODY_TEXT largo aqui subestima el tamano de
+# fuente que realmente se usaria en produccion.
+FECHAS_ESPECIALES_TEXT = (
+    "Feliz Dia de la Independencia\n\n"
+    "Que este dia nos llene de **orgullo** y celebracion en equipo."
+)
+
 SAMPLE_TEXT_BY_FIELD = {
     "contenido": BODY_TEXT,
     "contenido_en_rojo": BODY_TEXT,
     "titulo": TITULO_TEXT,
     "titulo_grande": TITULO_TEXT,
     "atentamente": ATENTAMENTE_TEXT,
+}
+
+SAMPLE_TEXT_BY_CATEGORY = {
+    "fechas_especiales": FECHAS_ESPECIALES_TEXT,
 }
 
 
@@ -68,7 +81,7 @@ def main() -> None:
             draw = ImageDraw.Draw(canvas)
 
             for field_name, resolved_box in fields.items():
-                sample_text = SAMPLE_TEXT_BY_FIELD.get(field_name, BODY_TEXT)
+                sample_text = SAMPLE_TEXT_BY_CATEGORY.get(category) or SAMPLE_TEXT_BY_FIELD.get(field_name, BODY_TEXT)
                 result = render_text_box(draw, sample_text, resolved_box.geometry, resolved_box.style, font_manager)
                 total += 1
                 flag = ""

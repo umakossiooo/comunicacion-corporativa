@@ -116,7 +116,7 @@
         "y": 1027,
         "w": 2946,
         "h": 2552,
-        "color_override": "#000000"
+        "color_override": "#FFFFFF"
       }
     },
     "02": {
@@ -134,7 +134,7 @@
         "y": 865,
         "w": 3523,
         "h": 2236,
-        "color_override": "#000000"
+        "color_override": "#14532D"
       }
     },
     "04": {
@@ -143,7 +143,7 @@
         "y": 1160,
         "w": 2278,
         "h": 2559,
-        "color_override": "#000000"
+        "color_override": "#4A235A"
       }
     }
   },
@@ -154,7 +154,7 @@
         "y": 2116,
         "w": 2566,
         "h": 2461,
-        "color_override": "#000000"
+        "color_override": "#166534"
       }
     },
     "sorteo": {
@@ -163,7 +163,7 @@
         "y": 1603,
         "w": 3185,
         "h": 2229,
-        "color_override": "#000000"
+        "color_override": "#7F1D1D"
       }
     },
     "servicios_disponibles": {
@@ -172,7 +172,7 @@
         "y": 2088,
         "w": 2531,
         "h": 2004,
-        "color_override": "#000000"
+        "color_override": "#008EBE"
       }
     }
   },
@@ -183,7 +183,7 @@
         "y": 970,
         "w": 3438,
         "h": 2939,
-        "color_override": "#000000"
+        "color_override": "#FFFFFF"
       }
     },
     "02": {
@@ -192,7 +192,7 @@
         "y": 984,
         "w": 2271,
         "h": 3431,
-        "color_override": "#000000"
+        "color_override": "#14532D"
       }
     },
     "03": {
@@ -201,7 +201,7 @@
         "y": 1062,
         "w": 2573,
         "h": 3488,
-        "color_override": "#000000"
+        "color_override": "#2E2A5C"
       }
     },
     "04": {
@@ -210,7 +210,7 @@
         "y": 1020,
         "w": 3357,
         "h": 2206,
-        "color_override": "#000000"
+        "color_override": "#1B4F91"
       }
     },
     "05": {
@@ -219,7 +219,8 @@
         "y": 1521,
         "w": 3612,
         "h": 1389,
-        "color_override": "#000000"
+        "color_override": "#FFFFFF",
+        "max_font_size": 150
       }
     }
   },
@@ -230,7 +231,8 @@
         "y": 1905,
         "w": 2250,
         "h": 1188,
-        "color_override": "#47588F"
+        "color_override": "#47588F",
+        "max_font_size": 125
       }
     },
     "02": {
@@ -239,7 +241,8 @@
         "y": 1779,
         "w": 1877,
         "h": 1294,
-        "color_override": "#000000"
+        "color_override": "#9D174D",
+        "max_font_size": 125
       }
     },
     "03": {
@@ -248,7 +251,8 @@
         "y": 1863,
         "w": 1976,
         "h": 1027,
-        "color_override": "#892139"
+        "color_override": "#892139",
+        "max_font_size": 125
       }
     },
     "04": {
@@ -257,7 +261,8 @@
         "y": 2011,
         "w": 1772,
         "h": 900,
-        "color_override": "#28663D"
+        "color_override": "#28663D",
+        "max_font_size": 125
       }
     },
     "05": {
@@ -266,7 +271,8 @@
         "y": 1884,
         "w": 1709,
         "h": 1104,
-        "color_override": "#723F2A"
+        "color_override": "#C2410C",
+        "max_font_size": 125
       }
     },
     "06": {
@@ -275,7 +281,8 @@
         "y": 1905,
         "w": 1821,
         "h": 1195,
-        "color_override": "#3B3749"
+        "color_override": "#6B21A8",
+        "max_font_size": 125
       }
     },
     "07": {
@@ -284,7 +291,8 @@
         "y": 1898,
         "w": 1772,
         "h": 1097,
-        "color_override": "#8B2A29"
+        "color_override": "#8B2A29",
+        "max_font_size": 125
       }
     },
     "08": {
@@ -293,7 +301,7 @@
         "y": 1877,
         "w": 1983,
         "h": 1005,
-        "color_override": "#424652"
+        "color_override": "#B58105"
       }
     }
   },
@@ -304,7 +312,8 @@
         "y": 733,
         "w": 2036,
         "h": 1853,
-        "color_override": "#000000"
+        "color_override": "#000000",
+        "max_font_size": 70
       },
       "atentamente": {
         "x": 335,
@@ -322,7 +331,8 @@
         "y": 761,
         "w": 2136,
         "h": 2004,
-        "color_override": "#000000"
+        "color_override": "#000000",
+        "max_font_size": 70
       }
     }
   },
@@ -342,7 +352,7 @@
         "y": 1385,
         "w": 2665,
         "h": 2447,
-        "color_override": "#000000"
+        "color_override": "#9A6700"
       }
     },
     "1": {
@@ -352,14 +362,16 @@
         "w": 2770,
         "h": 302,
         "font_weight": "extrabold",
-        "color_override": "#000000"
+        "color_override": "#FFFFFF",
+        "max_font_size": 800
       },
       "contenido": {
         "x": 513,
         "y": 2299,
         "w": 2756,
         "h": 2292,
-        "color_override": "#FFFFFF"
+        "color_override": "#FFFFFF",
+        "max_font_size": 125
       }
     },
     "2": {
@@ -378,14 +390,16 @@
         "w": 2398,
         "h": 1167,
         "color_override": "#FFFFFF",
-        "font_weight": "extrabold"
+        "font_weight": "extrabold",
+        "max_font_size": 700
       },
       "contenido_en_rojo": {
         "x": 1090,
         "y": 2700,
         "w": 2384,
         "h": 1427,
-        "color_override": "#D32F2F"
+        "color_override": "#D32F2F",
+        "max_font_size": 125
       }
     },
     "4": {
