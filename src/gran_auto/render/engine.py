@@ -6,7 +6,6 @@ from typing import Literal
 
 from PIL import ImageDraw
 
-from .. import theme
 from .fonts import FontManager, FontWeight
 from .layout import LineBox, WordToken, measure_block_height, resolve_token_style, tokenize_blocks, wrap_tokens
 from .textmodel import parse_rich_text
@@ -31,7 +30,7 @@ class TextBoxStyle:
     align: Align = "left"
     vertical_align: VerticalAlign = "middle"
     font_weight: FontWeight = "regular"
-    color: str = theme.COLOR_TEXT_DEFAULT
+    color: str = "#1A1D20"
     color_override: str | None = None
     line_spacing: float = 1.35
     padding: int = 25
