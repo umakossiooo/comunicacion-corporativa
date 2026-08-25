@@ -35,6 +35,13 @@ _UNRECOGNIZED_TEXT_HELP = (
     "comunicado necesitas y con gusto te ayudo a redactarlo."
 )
 
+_MENU_TEMPLATE_NAME = "menu"
+_MENU_TEMPLATE_LANGUAGE = "es_MX"
+"""Reenviamos el template real (no un mensaje interactivo propio) porque ya
+esta aprobado por Meta, ya explica ambas formas de usar el bot (chat libre y
+por categorias), y sus botones ya vienen resueltos por
+resolve_category_payload -- no hace falta reimplementar ese texto."""
+
 _RESET_KEYWORDS = {"menu", "menú", "hola", "inicio", "reiniciar", "cancelar", "empezar"}
 """Escotilla de escape: si el usuario queda atorado en un paso de lista
 (awaiting_disambiguation/awaiting_key) y no tiene como salir con texto libre
@@ -96,24 +103,15 @@ def _handle_idle(wa_id: str, message: IncomingMessage, deps: FlowDependencies) -
 
 
 def _handle_disambiguation(wa_id: str, message: IncomingMessage, deps: FlowDependencies, state: ConversationState) -> None:
-    if message.kind != "list_reply":
+    # Solo la sub-lista de desambiguacion (filas = nombre de categoria interna
+    # ya resuelto, ver _resolve_categories) llega aqui -- el menu de nivel
+    # superior ahora reenvia el template real, cuyos botones vuelven como
+    # kind="button" mientras el estado es idle (ver _present_top_level_menu).
+    if message.kind != "list_reply" or message.list_reply_id not in CATEGORY_DISPLAY_NAMES:
         deps.whatsapp.send_text(wa_id, _UNRECOGNIZED_TEXT_HELP)
         return
 
-    row_id = message.list_reply_id or ""
-    # Dos tipos de lista pueden haber disparado esto: el menu de nivel superior
-    # (filas = etiquetas de WHATSAPP_CATEGORY_MENU, puede necesitar otra
-    # desambiguacion) o una sub-lista de desambiguacion (filas = nombre de
-    # categoria interna ya resuelto, ver _resolve_categories).
-    categories = WHATSAPP_CATEGORY_MENU.get(row_id)
-    if categories is None:
-        if row_id in CATEGORY_DISPLAY_NAMES:
-            categories = [row_id]
-        else:
-            deps.whatsapp.send_text(wa_id, _UNRECOGNIZED_TEXT_HELP)
-            return
-
-    _resolve_categories(wa_id, categories, deps, pending_extraction=state.pending_extraction)
+    _resolve_categories(wa_id, [message.list_reply_id], deps, pending_extraction=state.pending_extraction)
 
 
 def _handle_key_choice(wa_id: str, message: IncomingMessage, deps: FlowDependencies, state: ConversationState) -> None:
@@ -209,12 +207,12 @@ def _finish(wa_id: str, category: str, key: str, collected: dict[str, str], deps
 
 
 def _present_top_level_menu(wa_id: str, deps: FlowDependencies) -> None:
-    rows = [ListRow(id=label, title=label) for label in WHATSAPP_CATEGORY_MENU]
-    deps.whatsapp.send_list(
-        wa_id, "No estoy seguro de qué tipo de comunicado necesitas. ¿Cuál de estas opciones es?",
-        "Ver categorías", rows,
-    )
-    deps.store.save(wa_id, ConversationState(step="awaiting_disambiguation", pending_extraction=None))
+    # Reenvia el template real (sus botones vuelven como kind="button", igual
+    # que la primera vez que el usuario lo toco) -- por eso el estado se
+    # limpia a idle en vez de "awaiting_disambiguation" (eso era para el list
+    # message propio que este reemplaza).
+    deps.whatsapp.send_template(wa_id, _MENU_TEMPLATE_NAME, _MENU_TEMPLATE_LANGUAGE)
+    deps.store.clear(wa_id)
 
 
 def _extraction_to_dict(extracted: ExtractedComunicado) -> dict[str, str | None]:

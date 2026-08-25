@@ -51,6 +51,15 @@ class WhatsAppClient:
             raise WhatsAppAPIError(f"WhatsApp API error {response.status_code}: {response.text}")
         return response.json()
 
+    def send_template(self, to: str, name: str, language_code: str) -> dict:
+        return self._post_message({
+            "messaging_product": "whatsapp",
+            "recipient_type": "individual",
+            "to": to,
+            "type": "template",
+            "template": {"name": name, "language": {"code": language_code}},
+        })
+
     def send_text(self, to: str, body: str) -> dict:
         return self._post_message({
             "messaging_product": "whatsapp",

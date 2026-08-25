@@ -17,6 +17,11 @@ class FakeWhatsApp:
         self.texts = []
         self.lists = []
         self.images = []
+        self.templates = []
+
+    def send_template(self, to, name, language_code):
+        self.templates.append((to, name, language_code))
+        return {}
 
     def send_text(self, to, body):
         self.texts.append((to, body))
@@ -86,9 +91,8 @@ def test_reset_keyword_escapes_stuck_state(tmp_path, stuck_step, keyword):
 
     handle_message("1", IncomingMessage(wa_id="1", kind="text", text=keyword), deps)
 
-    assert len(whatsapp.lists) == 1
-    assert whatsapp.lists[0][2] == list(flow_module.WHATSAPP_CATEGORY_MENU.keys())
-    assert deps.store.get("1").step == "awaiting_disambiguation"
+    assert whatsapp.templates == [("1", flow_module._MENU_TEMPLATE_NAME, flow_module._MENU_TEMPLATE_LANGUAGE)]
+    assert deps.store.get("1").step == "idle"
     assert deps.store.get("1").category is None
 
 
@@ -113,25 +117,18 @@ def test_disambiguation_reply_resolves_to_sub_category(tmp_path):
     assert deps.store.get("1").category == "rifas"
 
 
-def test_top_level_menu_choice_recurses_into_sub_disambiguation(tmp_path):
-    """Regresion: el usuario llega al menu de nivel superior (ids =
-    etiquetas de boton), elige 'Especiales / Extras', y eso debe abrir la
-    sub-lista de desambiguacion (ids = categoria interna) -- no debe
-    intentar resolver 'Especiales / Extras' como si ya fuera una categoria
-    final."""
+def test_disambiguation_reply_with_unknown_row_id_sends_help(tmp_path):
+    """El menu de nivel superior ya no es un list message propio (reenvia el
+    template real, ver _present_top_level_menu) -- si llega un list_reply con
+    un id que no es una categoria interna valida mientras se espera
+    desambiguacion, se manda el mensaje de ayuda en vez de intentar
+    resolverlo."""
     deps, whatsapp = _deps(tmp_path)
     deps.store.save("1", flow_module.ConversationState(step="awaiting_disambiguation", pending_extraction=None))
 
     handle_message("1", IncomingMessage(wa_id="1", kind="list_reply", list_reply_id="Especiales / Extras"), deps)
 
-    assert whatsapp.lists[-1][2] == ["fechas_especiales", "extras", "hoja_membretada"]
-    assert deps.store.get("1").step == "awaiting_disambiguation"
-
-    whatsapp.lists.clear()
-    handle_message("1", IncomingMessage(wa_id="1", kind="list_reply", list_reply_id="extras"), deps)
-
-    assert whatsapp.lists[-1][2] == ["base", "general", "1", "2", "3", "4", "5"]
-    assert deps.store.get("1").category == "extras"
+    assert whatsapp.texts == [("1", flow_module._UNRECOGNIZED_TEXT_HELP)]
 
 
 def test_key_choice_starts_field_collection(tmp_path):
@@ -185,13 +182,15 @@ def test_field_answer_completes_flow_and_renders(tmp_path, monkeypatch):
 
 
 def test_free_text_with_unknown_category_shows_top_level_menu(tmp_path):
+    # texto que NO es una palabra clave de reinicio, para probar el camino
+    # real de "el NLU no reconocio ninguna categoria" (ver _RESET_KEYWORDS)
     extracted = ExtractedComunicado(categoria=None, titulo=None, contenido=None, fecha=None, hora=None)
     deps, whatsapp = _deps(tmp_path, nlu_result=extracted)
 
-    handle_message("1", IncomingMessage(wa_id="1", kind="text", text="hola"), deps)
+    handle_message("1", IncomingMessage(wa_id="1", kind="text", text="no se que tipo de aviso necesito"), deps)
 
-    assert whatsapp.lists[0][2] == list(flow_module.WHATSAPP_CATEGORY_MENU.keys())
-    assert deps.store.get("1").step == "awaiting_disambiguation"
+    assert whatsapp.templates == [("1", flow_module._MENU_TEMPLATE_NAME, flow_module._MENU_TEMPLATE_LANGUAGE)]
+    assert deps.store.get("1").step == "idle"
 
 
 def test_free_text_with_full_fields_skips_straight_to_render(tmp_path, monkeypatch):
