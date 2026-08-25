@@ -23,6 +23,7 @@ from .nlu import NLUExtractor
 from .webhook_schemas import parse_webhook_payload
 from .whatsapp_client import WhatsAppClient, verify_signature
 
+logging.basicConfig(level=logging.INFO, force=True)  # uvicorn puede ya haber configurado el root logger sin esto
 logger = logging.getLogger(__name__)
 
 
@@ -78,6 +79,8 @@ async def receive_webhook(request: Request, background_tasks: BackgroundTasks):
 
     payload = await request.json()
     deps = request.app.state.flow_deps
+
+    logger.info("Webhook payload recibido: %r", payload)
 
     for message in parse_webhook_payload(payload):
         background_tasks.add_task(_handle_safely, message.wa_id, message, deps)
