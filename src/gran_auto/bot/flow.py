@@ -9,6 +9,7 @@ las maneja la automatizacion externa por cron+Excel)."""
 from __future__ import annotations
 
 import logging
+import random
 from dataclasses import dataclass
 from io import BytesIO
 
@@ -20,6 +21,7 @@ from .categories import (
     WHATSAPP_CATEGORY_MENU,
     field_prompt,
     fields_for_key,
+    key_display_label,
     keys_for_category,
     resolve_category_payload,
 )
@@ -41,6 +43,14 @@ _MENU_TEMPLATE_LANGUAGE = "es_MX"
 esta aprobado por Meta, ya explica ambas formas de usar el bot (chat libre y
 por categorias), y sus botones ya vienen resueltos por
 resolve_category_payload -- no hace falta reimplementar ese texto."""
+
+_RANDOM_SELECT_CATEGORIES = {"campanas_salud", "eventos_internos", "extras"}
+"""Categorias donde las claves son solo variantes visuales sin ninguna
+diferencia de contenido -- ahi elegir una de una lista de codigos no le
+aporta nada a la persona, asi que el bot elige al azar en vez de preguntar.
+Alcance a proposito: solo estas por ahora, el resto (hoja_membretada,
+fechas_especiales, rifas) se queda con la lista hasta que el usuario indique
+su propia logica para esas."""
 
 _RESET_KEYWORDS = {"menu", "menú", "hola", "inicio", "reiniciar", "cancelar", "empezar"}
 """Escotilla de escape: si el usuario queda atorado en un paso de lista
@@ -162,12 +172,13 @@ def _enter_category(
         deps.store.clear(wa_id)
         return
 
-    if len(keys) == 1:
-        pre_filled = _build_field_texts_from_extraction(pending_extraction, fields_for_key(category, keys[0], deps.coordinates))
-        _start_field_collection(wa_id, category, keys[0], pre_filled, deps)
+    if len(keys) == 1 or category in _RANDOM_SELECT_CATEGORIES:
+        key = keys[0] if len(keys) == 1 else random.choice(keys)
+        pre_filled = _build_field_texts_from_extraction(pending_extraction, fields_for_key(category, key, deps.coordinates))
+        _start_field_collection(wa_id, category, key, pre_filled, deps)
         return
 
-    rows = [ListRow(id=key, title=key) for key in keys]
+    rows = [ListRow(id=key, title=key_display_label(category, key)) for key in keys]
     deps.whatsapp.send_list(wa_id, "¿Qué diseño quieres usar?", "Ver diseños", rows)
     deps.store.save(
         wa_id, ConversationState(step="awaiting_key", category=category, pending_extraction=pending_extraction)

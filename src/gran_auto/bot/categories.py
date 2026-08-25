@@ -27,6 +27,25 @@ CATEGORY_DISPLAY_NAMES: dict[str, str] = {
     "hoja_membretada": "Hoja Membretada",
 }
 
+RECLUTAMIENTO_INTERNO_BRANDS: dict[str, str] = {
+    "12-01": "Nissan",
+    "12-02": "Infiniti",
+    "12-03": "Mitsubishi",
+    "12-04": "Sicrea",
+    "12-05": "Gran Auto Seminuevos",
+    "12-06": "RAM",
+    "12-07": "Peugeot",
+    "12-08": "Jetour",
+    "12-09": "AutoClínica",
+    "12-10": "Dodge",
+    "12-11": "Jeep",
+    "12-12": "Fiat",
+}
+"""Cada clave de reclutamiento_interno es una marca distinta del grupo
+(verificado abriendo las 12 plantillas) -- a diferencia de otras categorias,
+aqui la eleccion SI le importa a la persona, asi que se muestra el nombre
+real en vez del codigo interno."""
+
 _DEFAULT_FIELD_PROMPT = "Escribe el texto para el campo '{field}'."
 
 FIELD_PROMPTS: dict[str, str] = {
@@ -62,3 +81,12 @@ def keys_for_category(category: str, coordinates: CoordinatesTable) -> list[str]
 
 def fields_for_key(category: str, key: str, coordinates: CoordinatesTable) -> list[str]:
     return list(coordinates[category][key].keys())
+
+
+def key_display_label(category: str, key: str) -> str:
+    """Titulo legible para mostrar `key` en una lista de WhatsApp -- para la
+    mayoria de categorias el codigo interno ya es lo unico que hay, pero
+    reclutamiento_interno tiene nombres de marca reales."""
+    if category == "reclutamiento_interno":
+        return RECLUTAMIENTO_INTERNO_BRANDS.get(key, key)
+    return key

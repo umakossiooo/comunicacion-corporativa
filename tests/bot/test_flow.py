@@ -16,6 +16,7 @@ class FakeWhatsApp:
     def __init__(self):
         self.texts = []
         self.lists = []
+        self.list_titles = []
         self.images = []
         self.templates = []
 
@@ -29,6 +30,7 @@ class FakeWhatsApp:
 
     def send_list(self, to, body_text, button_text, rows, section_title="Opciones"):
         self.lists.append((to, body_text, [r.id for r in rows]))
+        self.list_titles.append([r.title for r in rows])
         return {}
 
     def send_image(self, to, image_bytes, mime_type="image/png", caption=None):
@@ -53,13 +55,53 @@ def _deps(tmp_path, nlu_result=None, whatsapp=None) -> tuple[FlowDependencies, F
 
 
 def test_button_tap_single_category_with_multiple_keys_asks_for_key(tmp_path):
+    """reclutamiento_interno sigue preguntando (a diferencia de las
+    categorias de puro diseno) porque cada clave es una marca real -- y las
+    filas deben mostrar el nombre de la marca, no el codigo interno."""
     deps, whatsapp = _deps(tmp_path)
-    handle_message("1", IncomingMessage(wa_id="1", kind="button", button_payload="Campañas de Salud"), deps)
+    handle_message("1", IncomingMessage(wa_id="1", kind="button", button_payload="Reclutamiento Interno"), deps)
 
     assert len(whatsapp.lists) == 1
-    assert whatsapp.lists[0][2] == ["01", "02", "03", "04", "05"]
+    assert whatsapp.lists[0][2] == [f"12-{i:02d}" for i in range(1, 13)]
+    assert whatsapp.list_titles[0][0] == "Nissan"
+    assert whatsapp.list_titles[0][5] == "RAM"
     assert deps.store.get("1").step == "awaiting_key"
-    assert deps.store.get("1").category == "campanas_salud"
+    assert deps.store.get("1").category == "reclutamiento_interno"
+
+
+@pytest.mark.parametrize("payload,category,valid_keys", [
+    ("Campañas de Salud", "campanas_salud", ["01", "02", "03", "04", "05"]),
+    ("Eventos Internos", "eventos_internos", ["01", "02", "03", "04"]),
+])
+def test_pure_design_categories_auto_select_without_asking(tmp_path, payload, category, valid_keys):
+    """campanas_salud y eventos_internos: las claves son solo variantes
+    visuales, no algo que le importe a la persona -- el bot elige al azar en
+    vez de mandar una lista de codigos sin significado."""
+    deps, whatsapp = _deps(tmp_path)
+    handle_message("1", IncomingMessage(wa_id="1", kind="button", button_payload=payload), deps)
+
+    assert whatsapp.lists == []
+    assert whatsapp.texts, "deberia ir directo a pedir el primer campo"
+    state = deps.store.get("1")
+    assert state.step == "awaiting_field"
+    assert state.category == category
+    assert state.key in valid_keys
+
+
+def test_extras_auto_selects_after_disambiguation(tmp_path):
+    """'Especiales / Extras' siempre desambigua primero (mapea a 3
+    categorias internas) -- pero una vez que la persona elige 'extras' ahi,
+    tampoco se le debe preguntar por clave (son solo variantes visuales)."""
+    deps, whatsapp = _deps(tmp_path)
+    deps.store.save("1", flow_module.ConversationState(step="awaiting_disambiguation", pending_extraction=None))
+
+    handle_message("1", IncomingMessage(wa_id="1", kind="list_reply", list_reply_id="extras"), deps)
+
+    assert whatsapp.lists == []
+    state = deps.store.get("1")
+    assert state.step == "awaiting_field"
+    assert state.category == "extras"
+    assert state.key in ["base", "general", "1", "2", "3", "4", "5"]
 
 
 def test_button_tap_especiales_extras_asks_for_disambiguation(tmp_path):
