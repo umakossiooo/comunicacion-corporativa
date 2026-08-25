@@ -35,6 +35,13 @@ _UNRECOGNIZED_TEXT_HELP = (
     "comunicado necesitas y con gusto te ayudo a redactarlo."
 )
 
+_RESET_KEYWORDS = {"menu", "menú", "hola", "inicio", "reiniciar", "cancelar", "empezar"}
+"""Escotilla de escape: si el usuario queda atorado en un paso de lista
+(awaiting_disambiguation/awaiting_key) y no tiene como salir con texto libre
+-- una de estas palabras, en CUALQUIER estado, reinicia la conversacion y
+muestra el menu de categorias, en vez de repetir _UNRECOGNIZED_TEXT_HELP
+indefinidamente."""
+
 
 @dataclass(frozen=True)
 class FlowDependencies:
@@ -50,6 +57,10 @@ def handle_message(wa_id: str, message: IncomingMessage, deps: FlowDependencies)
 
     if message.kind == "unsupported":
         deps.whatsapp.send_text(wa_id, _UNRECOGNIZED_TEXT_HELP)
+        return
+
+    if message.kind == "text" and (message.text or "").strip().lower() in _RESET_KEYWORDS:
+        _present_top_level_menu(wa_id, deps)
         return
 
     if state.step == "idle":

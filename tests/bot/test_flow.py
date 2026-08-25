@@ -74,6 +74,33 @@ def test_unrecognized_button_payload_is_ignored(tmp_path):
     assert deps.store.get("1").step == "idle"
 
 
+@pytest.mark.parametrize("stuck_step", ["awaiting_disambiguation", "awaiting_key"])
+@pytest.mark.parametrize("keyword", ["menu", "Menu", "MENÚ", "hola", "  Hola  ", "cancelar"])
+def test_reset_keyword_escapes_stuck_state(tmp_path, stuck_step, keyword):
+    """Regresion: un usuario atorado en un paso de lista (ej. tras el menu de
+    nivel superior) no tenia como salir con texto libre -- cualquier mensaje
+    de texto ahi disparaba _UNRECOGNIZED_TEXT_HELP indefinidamente. Estas
+    palabras, en cualquier estado, deben reiniciar y mostrar el menu."""
+    deps, whatsapp = _deps(tmp_path)
+    deps.store.save("1", flow_module.ConversationState(step=stuck_step, category="campanas_salud"))
+
+    handle_message("1", IncomingMessage(wa_id="1", kind="text", text=keyword), deps)
+
+    assert len(whatsapp.lists) == 1
+    assert whatsapp.lists[0][2] == list(flow_module.WHATSAPP_CATEGORY_MENU.keys())
+    assert deps.store.get("1").step == "awaiting_disambiguation"
+    assert deps.store.get("1").category is None
+
+
+def test_non_keyword_text_in_stuck_state_still_sends_unrecognized_help(tmp_path):
+    deps, whatsapp = _deps(tmp_path)
+    deps.store.save("1", flow_module.ConversationState(step="awaiting_key", category="campanas_salud"))
+
+    handle_message("1", IncomingMessage(wa_id="1", kind="text", text="quiero el de vacunas"), deps)
+
+    assert whatsapp.texts == [("1", flow_module._UNRECOGNIZED_TEXT_HELP)]
+
+
 def test_disambiguation_reply_resolves_to_sub_category(tmp_path):
     deps, whatsapp = _deps(tmp_path)
     deps.store.save("1", flow_module.ConversationState(step="awaiting_disambiguation"))
