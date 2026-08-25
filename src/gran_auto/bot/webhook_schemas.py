@@ -3,8 +3,11 @@ la documentacion vigente, ver el plan) a un tipo simple que `flow.py` puede
 consumir sin conocer la forma exacta de cada variante del JSON de Meta."""
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass
 from typing import Literal
+
+logger = logging.getLogger(__name__)
 
 MessageKind = Literal["button", "list_reply", "text", "unsupported"]
 
@@ -67,4 +70,5 @@ def _parse_single_message(raw: dict) -> IncomingMessage | None:
             button_reply = interactive.get("button_reply") or {}
             return IncomingMessage(wa_id=wa_id, kind="button", button_payload=button_reply.get("title"))
 
+    logger.warning("Mensaje entrante no reconocido, no encaja en ningun tipo manejado: %r", raw)
     return IncomingMessage(wa_id=wa_id, kind="unsupported")

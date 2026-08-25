@@ -8,9 +8,12 @@ import os
 from dataclasses import dataclass
 from pathlib import Path
 
+from dotenv import load_dotenv
+
 from ..config import BASE_DIR
 
 CONVERSATION_DB_PATH = BASE_DIR / "var" / "bot" / "conversations.db"
+_DOTENV_PATH = BASE_DIR / ".env"
 
 _REQUIRED_VARS = (
     "WHATSAPP_TOKEN",
@@ -42,6 +45,8 @@ class BotSettings:
 
 
 def load_settings() -> BotSettings:
+    load_dotenv(_DOTENV_PATH)  # no-op si el archivo no existe (ej. en Render, que usa su propio dashboard)
+
     missing = [name for name in _REQUIRED_VARS if not os.environ.get(name)]
     if missing:
         raise MissingSettingsError(f"Faltan variables de entorno: {', '.join(missing)}")

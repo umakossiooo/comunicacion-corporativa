@@ -8,6 +8,7 @@ No toca nada de cumpleanos/bienvenidas (fuera de alcance, esas categorias
 las maneja la automatizacion externa por cron+Excel)."""
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass
 from io import BytesIO
 
@@ -26,6 +27,8 @@ from .conversation_store import ConversationState, ConversationStore
 from .nlu import ExtractedComunicado, NLUExtractor
 from .webhook_schemas import IncomingMessage
 from .whatsapp_client import ListRow, WhatsAppClient
+
+logger = logging.getLogger(__name__)
 
 _UNRECOGNIZED_TEXT_HELP = (
     "No entendí esa opción. Elige una de la lista, o escríbeme directamente qué tipo de "
@@ -63,6 +66,8 @@ def _handle_idle(wa_id: str, message: IncomingMessage, deps: FlowDependencies) -
     if message.kind == "button":
         categories = resolve_category_payload(message.button_payload or "")
         if categories is None:
+            logger.warning("Boton no reconocido, payload=%r (categorias validas: %r) -- se ignora",
+                            message.button_payload, list(WHATSAPP_CATEGORY_MENU.keys()))
             return  # boton de otro flujo/template ajeno a este bot -- se ignora
         _resolve_categories(wa_id, categories, deps, pending_extraction=None)
         return
