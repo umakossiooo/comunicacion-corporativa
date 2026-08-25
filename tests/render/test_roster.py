@@ -5,17 +5,17 @@ from gran_auto.render.roster import RosterPerson, render_roster
 from gran_auto.render.slots import MissingSlotVariantError
 
 
-def _make_slot_template(tmp_path, n_slots: int, canvas=(1200, 900)):
+def _make_slot_template(tmp_path, n_slots: int, canvas=(2400, 1800)):
     template_dir = tmp_path / "bienvenidas"
     template_dir.mkdir(exist_ok=True)
 
     img = Image.new("RGB", canvas, "#EFEFEF")
-    slot_w, slot_h = 180, 180
+    slot_w, slot_h = 360, 360
     cols = min(n_slots, 5)
     for i in range(n_slots):
         row, col = divmod(i, cols)
-        x = 40 + col * (slot_w + 40)
-        y = 40 + row * (slot_h + 160)
+        x = 80 + col * (slot_w + 80)
+        y = 80 + row * (slot_h + 320)
         for py in range(y, y + slot_h):
             for px in range(x, x + slot_w):
                 img.putpixel((px, py), (255, 255, 255))

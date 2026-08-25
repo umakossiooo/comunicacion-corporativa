@@ -6,7 +6,9 @@
         "y": 2250,
         "w": 1603,
         "h": 2018,
-        "color_override": "#B51421"
+        "color_override": "#B51421",
+        "max_font_size": 120,
+        "min_font_size": 85
       }
     },
     "12-02": {
@@ -15,7 +17,9 @@
         "y": 2250,
         "w": 1603,
         "h": 2018,
-        "color_override": "#000000"
+        "color_override": "#000000",
+        "max_font_size": 120,
+        "min_font_size": 85
       }
     },
     "12-03": {
@@ -24,7 +28,9 @@
         "y": 2250,
         "w": 1603,
         "h": 2018,
-        "color_override": "#B71420"
+        "color_override": "#B71420",
+        "max_font_size": 120,
+        "min_font_size": 85
       }
     },
     "12-04": {
@@ -33,7 +39,9 @@
         "y": 2250,
         "w": 1603,
         "h": 2018,
-        "color_override": "#B61420"
+        "color_override": "#B61420",
+        "max_font_size": 120,
+        "min_font_size": 85
       }
     },
     "12-05": {
@@ -42,7 +50,9 @@
         "y": 2250,
         "w": 1603,
         "h": 2018,
-        "color_override": "#B51420"
+        "color_override": "#B51420",
+        "max_font_size": 120,
+        "min_font_size": 85
       }
     },
     "12-06": {
@@ -51,7 +61,9 @@
         "y": 2250,
         "w": 1603,
         "h": 2018,
-        "color_override": "#000000"
+        "color_override": "#000000",
+        "max_font_size": 120,
+        "min_font_size": 85
       }
     },
     "12-07": {
@@ -60,7 +72,9 @@
         "y": 2250,
         "w": 1603,
         "h": 2018,
-        "color_override": "#000000"
+        "color_override": "#000000",
+        "max_font_size": 120,
+        "min_font_size": 85
       }
     },
     "12-08": {
@@ -69,7 +83,9 @@
         "y": 2250,
         "w": 1603,
         "h": 2018,
-        "color_override": "#B71421"
+        "color_override": "#B71421",
+        "max_font_size": 120,
+        "min_font_size": 85
       }
     },
     "12-09": {
@@ -78,7 +94,9 @@
         "y": 2250,
         "w": 1603,
         "h": 2018,
-        "color_override": "#B81421"
+        "color_override": "#B81421",
+        "max_font_size": 120,
+        "min_font_size": 85
       }
     },
     "12-10": {
@@ -87,7 +105,9 @@
         "y": 2250,
         "w": 1603,
         "h": 2018,
-        "color_override": "#6B2228"
+        "color_override": "#6B2228",
+        "max_font_size": 120,
+        "min_font_size": 85
       }
     },
     "12-11": {
@@ -96,7 +116,9 @@
         "y": 2250,
         "w": 1603,
         "h": 2018,
-        "color_override": "#1A1E08"
+        "color_override": "#1A1E08",
+        "max_font_size": 120,
+        "min_font_size": 85
       }
     },
     "12-12": {
@@ -105,7 +127,9 @@
         "y": 2250,
         "w": 1603,
         "h": 2018,
-        "color_override": "#C93540"
+        "color_override": "#C93540",
+        "max_font_size": 120,
+        "min_font_size": 85
       }
     }
   },
@@ -116,7 +140,9 @@
         "y": 1027,
         "w": 2946,
         "h": 2552,
-        "color_override": "#FFFFFF"
+        "color_override": "#FFFFFF",
+        "max_font_size": 125,
+        "min_font_size": 54
       }
     },
     "02": {
@@ -125,7 +151,9 @@
         "y": 1139,
         "w": 3087,
         "h": 2334,
-        "color_override": "#E61E1E"
+        "color_override": "#E61E1E",
+        "max_font_size": 125,
+        "min_font_size": 54
       }
     },
     "03": {
@@ -134,7 +162,9 @@
         "y": 865,
         "w": 3523,
         "h": 2236,
-        "color_override": "#14532D"
+        "color_override": "#14532D",
+        "max_font_size": 125,
+        "min_font_size": 54
       }
     },
     "04": {
@@ -143,7 +173,9 @@
         "y": 1160,
         "w": 2278,
         "h": 2559,
-        "color_override": "#4A235A"
+        "color_override": "#4A235A",
+        "max_font_size": 125,
+        "min_font_size": 54
       }
     }
   },
@@ -154,7 +186,9 @@
         "y": 2116,
         "w": 2566,
         "h": 2461,
-        "color_override": "#166534"
+        "color_override": "#166534",
+        "max_font_size": 125,
+        "min_font_size": 54
       }
     },
     "sorteo": {
@@ -163,7 +197,9 @@
         "y": 1603,
         "w": 3185,
         "h": 2229,
-        "color_override": "#7F1D1D"
+        "color_override": "#7F1D1D",
+        "max_font_size": 125,
+        "min_font_size": 54
       }
     },
     "servicios_disponibles": {
@@ -172,7 +208,9 @@
         "y": 2088,
         "w": 2531,
         "h": 2004,
-        "color_override": "#008EBE"
+        "color_override": "#008EBE",
+        "max_font_size": 125,
+        "min_font_size": 54
       }
     }
   },
@@ -183,7 +221,9 @@
         "y": 970,
         "w": 3438,
         "h": 2939,
-        "color_override": "#FFFFFF"
+        "color_override": "#FFFFFF",
+        "max_font_size": 125,
+        "min_font_size": 54
       }
     },
     "02": {
@@ -192,7 +232,9 @@
         "y": 984,
         "w": 2271,
         "h": 3431,
-        "color_override": "#14532D"
+        "color_override": "#14532D",
+        "max_font_size": 125,
+        "min_font_size": 54
       }
     },
     "03": {
@@ -201,7 +243,9 @@
         "y": 1062,
         "w": 2573,
         "h": 3488,
-        "color_override": "#2E2A5C"
+        "color_override": "#2E2A5C",
+        "max_font_size": 125,
+        "min_font_size": 54
       }
     },
     "04": {
@@ -210,7 +254,9 @@
         "y": 1020,
         "w": 3357,
         "h": 2206,
-        "color_override": "#1B4F91"
+        "color_override": "#1B4F91",
+        "max_font_size": 125,
+        "min_font_size": 54
       }
     },
     "05": {
@@ -220,7 +266,8 @@
         "w": 3612,
         "h": 1389,
         "color_override": "#FFFFFF",
-        "max_font_size": 150
+        "max_font_size": 150,
+        "min_font_size": 54
       }
     }
   },
@@ -232,7 +279,8 @@
         "w": 2250,
         "h": 1188,
         "color_override": "#47588F",
-        "max_font_size": 125
+        "max_font_size": 125,
+        "min_font_size": 54
       }
     },
     "02": {
@@ -242,7 +290,8 @@
         "w": 1877,
         "h": 1294,
         "color_override": "#9D174D",
-        "max_font_size": 125
+        "max_font_size": 125,
+        "min_font_size": 54
       }
     },
     "03": {
@@ -252,7 +301,8 @@
         "w": 1976,
         "h": 1027,
         "color_override": "#892139",
-        "max_font_size": 125
+        "max_font_size": 125,
+        "min_font_size": 54
       }
     },
     "04": {
@@ -262,7 +312,8 @@
         "w": 1772,
         "h": 900,
         "color_override": "#28663D",
-        "max_font_size": 125
+        "max_font_size": 125,
+        "min_font_size": 54
       }
     },
     "05": {
@@ -272,7 +323,8 @@
         "w": 1709,
         "h": 1104,
         "color_override": "#C2410C",
-        "max_font_size": 125
+        "max_font_size": 125,
+        "min_font_size": 54
       }
     },
     "06": {
@@ -282,7 +334,8 @@
         "w": 1821,
         "h": 1195,
         "color_override": "#6B21A8",
-        "max_font_size": 125
+        "max_font_size": 125,
+        "min_font_size": 54
       }
     },
     "07": {
@@ -292,7 +345,8 @@
         "w": 1772,
         "h": 1097,
         "color_override": "#8B2A29",
-        "max_font_size": 125
+        "max_font_size": 125,
+        "min_font_size": 54
       }
     },
     "08": {
@@ -301,7 +355,9 @@
         "y": 1877,
         "w": 1983,
         "h": 1005,
-        "color_override": "#B58105"
+        "color_override": "#B58105",
+        "max_font_size": 125,
+        "min_font_size": 85
       }
     }
   },
@@ -313,16 +369,19 @@
         "w": 2036,
         "h": 1853,
         "color_override": "#000000",
-        "max_font_size": 70
+        "max_font_size": 70,
+        "min_font_size": 54
       },
       "atentamente": {
-        "x": 335,
+        "x": 300,
         "y": 2733,
         "w": 2048,
         "h": 131,
         "font_weight": "bold",
         "align": "center",
-        "color_override": "#000000"
+        "color_override": "#000000",
+        "min_font_size": 42,
+        "max_font_size": 70
       }
     },
     "02": {
@@ -332,7 +391,8 @@
         "w": 2136,
         "h": 2004,
         "color_override": "#000000",
-        "max_font_size": 70
+        "max_font_size": 70,
+        "min_font_size": 54
       }
     }
   },
@@ -343,7 +403,9 @@
         "y": 1680,
         "w": 2566,
         "h": 2159,
-        "color_override": "#FFFFFF"
+        "color_override": "#FFFFFF",
+        "max_font_size": 125,
+        "min_font_size": 54
       }
     },
     "general": {
@@ -352,7 +414,9 @@
         "y": 1385,
         "w": 2665,
         "h": 2447,
-        "color_override": "#9A6700"
+        "color_override": "#9A6700",
+        "max_font_size": 125,
+        "min_font_size": 54
       }
     },
     "1": {
@@ -363,7 +427,8 @@
         "h": 302,
         "font_weight": "extrabold",
         "color_override": "#FFFFFF",
-        "max_font_size": 800
+        "max_font_size": 800,
+        "min_font_size": 100
       },
       "contenido": {
         "x": 513,
@@ -371,7 +436,8 @@
         "w": 2756,
         "h": 2292,
         "color_override": "#FFFFFF",
-        "max_font_size": 125
+        "max_font_size": 125,
+        "min_font_size": 54
       }
     },
     "2": {
@@ -380,7 +446,9 @@
         "y": 682,
         "w": 3860,
         "h": 4163,
-        "color_override": "#5D4349"
+        "color_override": "#5D4349",
+        "max_font_size": 125,
+        "min_font_size": 54
       }
     },
     "3": {
@@ -391,7 +459,8 @@
         "h": 1167,
         "color_override": "#FFFFFF",
         "font_weight": "extrabold",
-        "max_font_size": 700
+        "max_font_size": 700,
+        "min_font_size": 125
       },
       "contenido_en_rojo": {
         "x": 1090,
@@ -399,7 +468,8 @@
         "w": 2384,
         "h": 1427,
         "color_override": "#D32F2F",
-        "max_font_size": 125
+        "max_font_size": 125,
+        "min_font_size": 54
       }
     },
     "4": {
@@ -408,7 +478,9 @@
         "y": 858,
         "w": 2679,
         "h": 3480,
-        "color_override": "#8A101A"
+        "color_override": "#8A101A",
+        "max_font_size": 125,
+        "min_font_size": 54
       }
     },
     "5": {
@@ -417,7 +489,9 @@
         "y": 1294,
         "w": 3649,
         "h": 3480,
-        "color_override": "#AD242E"
+        "color_override": "#AD242E",
+        "max_font_size": 125,
+        "min_font_size": 54
       }
     }
   }
